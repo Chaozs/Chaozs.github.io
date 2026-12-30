@@ -124,3 +124,6 @@ html[data-theme="ember"] .intro .intro-content { padding-top: 6.5rem; padding-bo
 @media (min-width: 768px) and (max-width: 1500px) { .system-status__track .system-status__index { display: none; } .system-status__track .system-status__item { justify-content: center; padding-inline: 0.3rem; } .system-status__track .system-status__label { letter-spacing: 0; font-size: 0.72rem; } }
 /* The boss bar keeps its own dark strip, so the page's words don't run through it */
 .realm-boss { padding: 0.35rem 0.8rem 0.6rem; background: linear-gradient(#080505d9, #080505f2); }
+@media (min-width: 768px) and (max-width: 1100px) { .navbar-shell .navbar-utility-spacer { display: none; } }
+@media (min-width: 768px) and (max-width: 860px) { .system-status__track .system-status__label { font-size: 0.54rem !important; letter-spacing: -0.03em !important; } }
+@media (min-width: 768px) and (max-width: 1100px) { .system-status__track { gap: 0.2rem; } .system-status__track .system-status__label { font-size: 0.62rem; overflow: visible; } .system-status__track .system-status__item { padding-inline: 0; } }
