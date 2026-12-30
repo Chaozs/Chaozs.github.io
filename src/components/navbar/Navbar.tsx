@@ -3,25 +3,20 @@ import resumePdf from "../../ThienTrandinhResume.pdf";
 import AppIcon from "../shared/AppIcon";
 import SystemStatusBar from "./SystemStatusBar";
 import VersionPicker from "./VersionPicker";
+import { THEME_NAMES, applyTheme, currentTheme, nextTheme, type Theme } from "../../realm/realm";
 
 const MOBILE_BREAKPOINT = 767.98;
 const NAVBAR_REDUCE_OFFSET = 50;
 const SCROLL_RETRY_DELAY = 180;
 const SCROLL_RETRY_ATTEMPTS = 10;
 
-const getInitialTheme = (): "light" | "dark" => {
-  if (typeof document === "undefined") {
-    return "dark";
-  }
-  const attrTheme = document.documentElement.getAttribute("data-theme");
-  return attrTheme === "light" || attrTheme === "dark" ? attrTheme : "dark";
-};
-
 const revealEventsByTarget: Record<string, string[]> = {
   about: ["reveal-profile"],
   work: ["reveal-experiences"],
   projects: ["reveal-experiences", "reveal-projects"],
-  emulator: ["reveal-experiences"],
+  homeserver: ["reveal-profile", "reveal-experiences", "reveal-projects", "reveal-homeserver"],
+  emulator: ["reveal-profile", "reveal-experiences", "reveal-projects", "reveal-homeserver"],
+  contact: ["reveal-profile", "reveal-experiences", "reveal-projects", "reveal-homeserver"],
 };
 
 const syncNavbarScrollState = (navbar: HTMLElement) => {
@@ -31,15 +26,11 @@ const syncNavbarScrollState = (navbar: HTMLElement) => {
 };
 
 const Navbar: React.FC = () => {
-  const [theme, setTheme] = useState<"light" | "dark">(getInitialTheme);
+  const [theme, setTheme] = useState<Theme>(currentTheme);
   const [isMobileStatusOpen, setIsMobileStatusOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const initialTheme = getInitialTheme();
-    setTheme(initialTheme);
-    document.documentElement.setAttribute("data-theme", initialTheme);
-
     const nav = navRef.current;
     if (!nav) {
       return;
@@ -111,8 +102,7 @@ const Navbar: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    window.localStorage.setItem("theme", theme);
+    applyTheme(theme);
   }, [theme]);
 
   useEffect(() => {
@@ -159,7 +149,7 @@ const Navbar: React.FC = () => {
   }, [isMobileStatusOpen]);
 
   const handleThemeToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setTheme((prevTheme) => (prevTheme === "dark" ? "light" : "dark"));
+    setTheme(nextTheme);
     event.currentTarget.blur();
   };
 
@@ -225,8 +215,8 @@ const Navbar: React.FC = () => {
                     type="button"
                     className="nav-mobile-action nav-mobile-action--theme"
                     onClick={handleThemeToggle}
-                    aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-                    title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+                    aria-label={`Look: ${THEME_NAMES[theme]}. Switch to ${THEME_NAMES[nextTheme(theme)]}`}
+                    title={`Look: ${THEME_NAMES[theme]}. Switch to ${THEME_NAMES[nextTheme(theme)]}`}
                   >
                     <span className="nav-mobile-action__icon" aria-hidden="true">
                       <AppIcon name="sun" />
@@ -263,8 +253,8 @@ const Navbar: React.FC = () => {
             type="button"
             className="theme-toggle"
             onClick={handleThemeToggle}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            aria-label={`Look: ${THEME_NAMES[theme]}. Switch to ${THEME_NAMES[nextTheme(theme)]}`}
+            title={`Look: ${THEME_NAMES[theme]}. Switch to ${THEME_NAMES[nextTheme(theme)]}`}
           >
             <AppIcon name="sun" className="theme-toggle__icon" />
           </button>

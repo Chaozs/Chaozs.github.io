@@ -35,11 +35,10 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Sora:wght@300;400;500;600;700&display=swap" /></noscript>
     <script>
       (() => {
-        const storedTheme = localStorage.getItem("theme");
-        const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
-        const theme = storedTheme === "light" || storedTheme === "dark"
-          ? storedTheme
-          : (prefersLight ? "light" : "dark");
+        // Everyone starts by the fire once; after that, the look they chose
+        let storedTheme = null;
+        try { storedTheme = localStorage.getItem("theme-v3"); } catch { /* private mode */ }
+        const theme = ["ember", "dark", "light"].includes(storedTheme) ? storedTheme : "ember";
         document.documentElement.setAttribute("data-theme", theme);
       })();
     </script>

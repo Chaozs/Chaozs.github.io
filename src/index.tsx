@@ -5,6 +5,7 @@ import ReactDOM from 'react-dom/client';
 import 'normalize.css';
 import 'bootstrap/dist/css/bootstrap.css';
 import './style.css';
+import './realm/ember.css';
 
 //import components
 import Navbar from './components/navbar/Navbar';
@@ -16,9 +17,21 @@ import ProjectsSection from './components/projects/ProjectsSection';
 import EmulatorSection from './components/emulator/EmulatorSection';
 import Contact from './components/contact/Contact';
 import LazySection from './components/shared/LazySection';
+import EmberBackground from './realm/EmberBackground';
+import HomeServerSection from './realm/HomeServerSection';
+import RealmOverlay from './realm/RealmOverlay';
+import { currentTheme } from './realm/realm';
 
 const App: React.FC = () => {
     const [showMatrixBackground, setShowMatrixBackground] = useState(false);
+    const [theme, setTheme] = useState(currentTheme);
+
+    // The menu changes the look on the page itself; follow it
+    useEffect(() => {
+        const observer = new MutationObserver(() => setTheme(currentTheme()));
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         const userAgent = window.navigator.userAgent;
@@ -43,7 +56,8 @@ const App: React.FC = () => {
 
     return (
         <React.Fragment>
-            {showMatrixBackground ? <MatrixBackground /> : null}
+            {theme === 'ember' ? <EmberBackground /> : showMatrixBackground ? <MatrixBackground /> : null}
+            {theme === 'ember' ? <RealmOverlay /> : null}
             <a className="skip-link" href="#main-content">
                 Skip to main content
             </a>
@@ -59,6 +73,9 @@ const App: React.FC = () => {
                     </LazySection>
                     <LazySection minHeight={400} revealOnEvent="reveal-projects">
                         <ProjectsSection />
+                    </LazySection>
+                    <LazySection minHeight={900} revealOnEvent="reveal-homeserver">
+                        <HomeServerSection />
                     </LazySection>
                     <EmulatorSection />
                     <Contact />

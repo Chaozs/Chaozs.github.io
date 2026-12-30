@@ -3283,7 +3283,7 @@ BUTTON
 .system-status__track {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.5rem;
   padding: 0.35rem;
   border-radius: 14px;

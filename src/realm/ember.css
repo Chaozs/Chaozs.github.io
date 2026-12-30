@@ -1,0 +1,126 @@
+/* The Ember look: a ruined hall lit by a bonfire. It only applies with data-theme="ember"; the terminal and daylight looks stay as they were.
+   Also the home server section, which works in all three. */
+html[data-theme="ember"] {
+  color-scheme: dark;
+  --font-serif: "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif;
+  --page-bg: #0b0807;
+  --section-bg: rgba(11, 8, 7, 0.55);
+  --intro-bg: transparent;
+  --surface-1: #15100e;
+  --surface-2: #1f1714;
+  --surface-3: #120c0a;
+  --surface-hover: #2d221d;
+  --text-primary: #efe5d3;
+  --text-heading: #fff1d8;
+  --text-muted: #b8a994;
+  --text-subtle: #d6c8b2;
+  --text-inverse: #231003;
+  --link-color: #ffd49a;
+  --accent: #f2ac5e;
+  --accent-strong: #c8702a;
+  --accent-soft: #ffe0b5;
+  --accent-contrast: #231003;
+  --border-color: #42322a;
+  --button-bg: #1f1510;
+  --button-border: #f2ac5e;
+  --button-text: #f2ac5e;
+  --button-bg-strong: #df8f3e;
+  --button-bg-hover: #f2ac5e;
+  --button-text-hover: #231003;
+  --input-bg: #1a120f;
+  --input-text: #efe5d3;
+  --input-border: #4b3626;
+  --input-placeholder: #a5947e;
+  --input-focus-bg: #241913;
+  --nav-bg: #100b09;
+  --nav-reduce-bg: #100b09;
+  --nav-link-reduce: #f2ac5e;
+  --nav-highlight-bg: rgba(242, 172, 94, 0.1);
+  --tooltip-border: rgba(242, 172, 94, 0.3);
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --focus-ring: 0 0 0 4px rgba(242, 172, 94, 0.28);
+}
+:root { --font-serif: "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif; --fire1: #d2501d; --fire2: #f59a35; --fire3: #ffe6a3; }
+html[data-theme="ember"] body { background: var(--page-bg); }
+html[data-theme="ember"] :is(h1, h2, h3, h4, h5) { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0.01em; }
+html[data-theme="ember"] ::selection { background: #7a451c; color: #fff; }
+.ember-hall { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: radial-gradient(ellipse 90% 60% at 50% 110%, #4a1f0c 0, #1b0e0a 45%, #0b0807 80%); }
+.ember-torch { position: absolute; left: -380px; top: -380px; width: 760px; height: 760px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 160, 70, 0.17), transparent 66%); transform: translate(50vw, 60vh); }
+.ember-canvas { position: fixed; inset: 0; z-index: 1040; width: 100%; height: 100%; pointer-events: none; }
+/* opening */
+.intro-hearth { display: none; }
+html[data-theme="ember"] .intro { min-height: 620px; background: none; }
+html[data-theme="ember"] .intro-hearth { position: absolute; inset: 0; display: block; overflow: hidden; }
+.intro-hearth__art, .intro-hearth__art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-hearth::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(11, 8, 7, 0.55), rgba(11, 8, 7, 0.1) 30%, transparent 70%, var(--page-bg)); pointer-events: none; }
+.intro-hearth__fire { position: absolute; z-index: 3; left: 50%; bottom: 0; width: 220px; height: 26%; transform: translateX(-50%); border: 0; background: none; cursor: pointer; }
+.intro-hearth__fire:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; }
+.hearth .tongue { transform-box: fill-box; transform-origin: 50% 100%; animation: k-flicker 0.8s steps(6) infinite alternate; }
+.hearth .fire > g:nth-child(2n) .tongue { animation-duration: 0.62s; }
+.hearth .fire > g:nth-child(3n) .tongue { animation-duration: 1.05s; }
+.hearth .blaze { transform-box: fill-box; transform-origin: center; animation: k-glow 1.9s steps(9) infinite alternate; }
+.hearth .crows { animation: crows 38s linear infinite; }
+@keyframes crows { from { transform: translate(-330px, 40px); } to { transform: translate(420px, -40px); } }
+html[data-theme="ember"] .intro .intro-content { z-index: 2; pointer-events: none; }
+html[data-theme="ember"] .intro .intro-content :is(form, a, button, .intro-telemetry) { pointer-events: auto; }
+html[data-theme="ember"] .intro .intro-title { font-size: clamp(2.6rem, 7vw, 5rem); font-weight: 400; text-shadow: 0 0 44px rgba(242, 130, 46, 0.55), 0 3px 12px #000; }
+html[data-theme="ember"] .intro .intro-subtitle { text-shadow: 0 2px 10px #000; }
+html[data-theme="ember"] .intro-telemetry { background: rgba(11, 8, 7, 0.72); }
+/* sections */
+html[data-theme="ember"] .section-shell__container { border: 1px solid #3a2a20; box-shadow: 0 0 80px rgba(0, 0, 0, 0.6); }
+html[data-theme="ember"] .surface-card { border: 1px solid #33251d; }
+/* over the page */
+.realm-overlay { position: fixed; inset: 0; z-index: 1060; pointer-events: none; font-family: var(--font-serif); color: #efe5d3; }
+.realm-banner { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; opacity: 0; background: linear-gradient(transparent 30%, #000d 43%, #000d 57%, transparent 70%); transition: opacity 0.6s; }
+.realm-banner.is-on { opacity: 1; }
+.realm-banner b { font-size: clamp(2.2rem, 8vw, 5.5rem); font-weight: 400; line-height: 1.1; letter-spacing: 0.12em; text-indent: 0.12em; text-transform: uppercase; color: var(--tone, #e8b45a); text-shadow: 0 0 34px var(--tone, #e8b45a); transform: scale(0.94); transition: transform 3s ease-out; }
+.realm-banner.is-on b { transform: none; }
+.realm-banner span { margin-top: 0.5rem; padding: 0 1rem; font-family: var(--font-sans); }
+.realm-lit { position: absolute; left: 50%; bottom: 5.6rem; display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 1.3rem; border: 1px solid #6b4a2a; background: #120c0af2; transform: translate(-50%, 14px); opacity: 0; transition: opacity 0.4s, transform 0.4s; white-space: nowrap; }
+.realm-lit.is-on { opacity: 1; transform: translate(-50%, 0); }
+.realm-lit i, .realm-souls i { display: inline-block; flex: none; width: 13px; height: 18px; background: var(--fire2); clip-path: polygon(50% 0, 68% 26%, 94% 52%, 88% 82%, 50% 100%, 12% 82%, 6% 52%, 32% 40%); }
+.realm-boss { position: absolute; left: 50%; bottom: 1.4rem; width: min(620px, calc(100vw - 9rem)); transform: translateX(-50%); opacity: 0; transition: opacity 0.6s; text-shadow: 0 1px 6px #000, 0 0 3px #000; }
+.realm-boss.is-on { opacity: 1; }
+.realm-boss div { height: 11px; margin-top: 0.25rem; padding: 2px; border: 1px solid #8b6a43; background: #080505e6; }
+.realm-boss div i { display: block; height: 100%; background: linear-gradient(#d8463a, #7f1d19); transition: width 0.25s linear; }
+.realm-souls { position: absolute; right: 1rem; bottom: 1.2rem; display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.8rem; border: 1px solid #6b4a2a; background: #120c0ae6; font-variant-numeric: tabular-nums; pointer-events: auto; }
+.realm-souls b { font-weight: 400; }
+/* the home server section */
+.realm-lead { max-width: 62ch; margin: 0 0 1.5rem; color: var(--text-primary); }
+.realm-hall .keeper { display: block; width: 100%; height: auto; }
+.realm-portrait { display: block; overflow: hidden; background: #0a0708; }
+.realm-stage { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 2rem; align-items: center; padding: 1.2rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--surface-2); }
+.realm-stage h3 { margin: 0.2rem 0 1rem; font-family: var(--font-serif); font-size: 2.1rem; color: var(--text-heading); }
+.realm-stage p { max-width: 54ch; }
+.realm-stage__title { margin: 0; color: var(--text-muted); }
+.realm-stage__said { min-height: 3.4rem; font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.35; color: var(--text-heading); }
+.realm-stage__what { color: var(--text-primary); }
+.realm-stage__sealed { margin: 0; color: var(--text-muted); }
+.realm-stage__doors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin: 0; }
+.realm-button { min-height: 46px; padding: 0 1.4rem; border: 1px solid var(--button-border); border-radius: var(--radius-sm); background: var(--accent-strong); color: #fff; font-weight: 600; }
+html[data-theme="ember"] .realm-button { background: linear-gradient(#f7bb74, #df8f3e); color: #231003; }
+.realm-button:hover { filter: brightness(1.12); }
+.realm-link { color: var(--link-color); text-decoration: underline; text-underline-offset: 4px; }
+.realm-game { display: block; width: 100%; height: min(78vh, 640px); margin-top: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: #0b0807; }
+.realm-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9rem; margin-top: 1.2rem; }
+.realm-pick { min-width: 0; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2); color: var(--text-primary); font-size: 0.9rem; transition: transform 0.25s, border-color 0.25s; }
+.realm-pick span:last-child { display: block; padding: 0.5rem 0.4rem; }
+.realm-pick:hover { transform: translateY(-4px); }
+.realm-pick:hover, .realm-pick[aria-pressed="true"] { border-color: var(--accent); }
+.realm-pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 767.98px) {
+  .realm-stage { grid-template-columns: 1fr; gap: 1rem; }
+  .realm-stage__art { max-width: 220px; margin-inline: auto; }
+  .realm-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .realm-boss { left: 1rem; width: calc(100vw - 9.5rem); transform: none; font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .hearth *, .realm-overlay * { animation: none !important; transition: none !important; } }
+@media (min-width: 768px) { .system-status__item { gap: 0.4rem; padding-inline: 0.6rem; } .system-status__label { letter-spacing: 0.04em; } }
+html[data-theme="ember"] .intro .intro-content { padding-top: 6.5rem; padding-bottom: 24vh; }
+.intro .hearth .fire { transform-box: view-box; transform-origin: 700px 424px; transform: scale(0.72); }
+/* Seven names in the menu: leave out the numbers where they would cut the names short */
+@media (min-width: 768px) and (max-width: 1500px) { .system-status__track .system-status__index { display: none; } .system-status__track .system-status__item { justify-content: center; padding-inline: 0.3rem; } .system-status__track .system-status__label { letter-spacing: 0; font-size: 0.72rem; } }
+/* The boss bar keeps its own dark strip, so the page's words don't run through it */
+.realm-boss { padding: 0.35rem 0.8rem 0.6rem; background: linear-gradient(#080505d9, #080505f2); }

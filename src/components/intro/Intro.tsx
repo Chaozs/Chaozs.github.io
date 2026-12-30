@@ -1,17 +1,20 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Typed from "typed.js";
 import AppIcon from "../shared/AppIcon";
+import hearthArt from "../../realm/hearth";
+import { THEME_NAMES, burst, currentTheme, earn, shout } from "../../realm/realm";
 
 const FINAL_NAME = "Thien Trandinh";
 const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
 const CREATOR_TIME_ZONE = "America/Toronto";
 const CREATOR_NODE = "Toronto";
-const HERO_COMMANDS = ["profile", "experiences", "mission", "contact"] as const;
+const HERO_COMMANDS = ["profile", "experiences", "server", "mission", "contact"] as const;
 const HERO_COMMAND_PREFIX = "cd ";
 
 const heroTargetMap: Record<(typeof HERO_COMMANDS)[number], string> = {
   profile: "about",
   experiences: "work",
+  server: "homeserver",
   mission: "emulator",
   contact: "contact",
 };
@@ -19,7 +22,9 @@ const heroTargetMap: Record<(typeof HERO_COMMANDS)[number], string> = {
 const heroRevealEvents: Partial<Record<string, string[]>> = {
   about: ["reveal-profile"],
   work: ["reveal-experiences"],
-  emulator: ["reveal-experiences"],
+  homeserver: ["reveal-profile", "reveal-experiences", "reveal-projects", "reveal-homeserver"],
+  emulator: ["reveal-profile", "reveal-experiences", "reveal-projects", "reveal-homeserver"],
+  contact: ["reveal-profile", "reveal-experiences", "reveal-projects", "reveal-homeserver"],
 };
 
 const clampCommandSelection = (input: HTMLInputElement | null) => {
@@ -80,7 +85,7 @@ const getThemeLabel = (): string => {
     return "DARK_MODE";
   }
 
-  return document.documentElement.getAttribute("data-theme") === "light" ? "LIGHT_MODE" : "DARK_MODE";
+  return THEME_NAMES[currentTheme()].toUpperCase();
 };
 
 const getTelemetrySnapshot = () => {
@@ -128,6 +133,8 @@ const Intro: React.FC = () => {
   const commandInputRef = useRef<HTMLInputElement | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [isNameResolved, setIsNameResolved] = useState(false);
+  const misses = useRef(0);
+  const hearth = useMemo(() => ({ __html: hearthArt() as string }), []);
   const [themeLabel, setThemeLabel] = useState(getThemeLabel);
   const [uptimeSeconds, setUptimeSeconds] = useState(0);
   const [telemetrySnapshot, setTelemetrySnapshot] = useState(getTelemetrySnapshot);
@@ -224,10 +231,20 @@ const Intro: React.FC = () => {
   const handleCommandSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const normalizedCommand = normalizeHeroCommand(commandValue) as (typeof HERO_COMMANDS)[number];
+    if ((normalizedCommand as string) === "bonfire") {
+      setCommandError("");
+      burst(window.innerWidth / 2, window.innerHeight * 0.75, 80);
+      shout({ text: "Rested", under: earn("secret-bonfire", 200) ? "A hidden command. 200 souls." : "The fire knows you." });
+      return;
+    }
     const targetId = heroTargetMap[normalizedCommand];
 
     if (!targetId) {
-      setCommandError("Enter profile, experiences, mission, or contact.");
+      setCommandError("Enter profile, experiences, server, mission, or contact.");
+      misses.current += 1;
+      if (misses.current % 3 === 0) {
+        shout({ text: "You died", under: "That path leads nowhere. Try one of the names below.", tone: "#c8322a" });
+      }
       return;
     }
 
@@ -287,6 +304,19 @@ const Intro: React.FC = () => {
       id="home"
       className="intro bg-image"
     >
+      <div className="intro-hearth">
+        <div className="intro-hearth__art" aria-hidden="true" dangerouslySetInnerHTML={hearth} />
+        <button
+          type="button"
+          className="intro-hearth__fire"
+          aria-label="Rest at the bonfire"
+          onClick={(event) => {
+            const box = event.currentTarget.getBoundingClientRect();
+            burst(box.left + box.width / 2, box.top + box.height * 0.6, 60);
+            shout({ text: "Bonfire lit", under: earn("bonfire-home", 100) ? "Welcome. 100 souls for stopping by." : "Rest as long as you like." });
+          }}
+        />
+      </div>
       <div className="intro-content">
           <div className="container intro-stagger">
             <h1 className="intro-title mb-4 intro-stagger-item">
@@ -432,7 +462,7 @@ const Intro: React.FC = () => {
                         }}
                         autoComplete="off"
                         spellCheck={false}
-                        aria-label="Navigate to profile, experiences, mission, or contact"
+                        aria-label="Navigate to profile, experiences, server, mission, or contact"
                         aria-invalid={Boolean(commandError)}
                         aria-describedby={commandError ? "hero-command-error" : undefined}
                       />

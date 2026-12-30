@@ -8,8 +8,9 @@ type SectionTarget = {
 const SECTION_TARGETS: SectionTarget[] = [
   { id: "home", label: "START" },
   { id: "about", label: "PROFILE" },
-  { id: "work", label: "EXPERIENCES" },
+  { id: "work", label: "WORK" },
   { id: "projects", label: "PROJECTS" },
+  { id: "homeserver", label: "SERVER" },
   { id: "emulator", label: "MISSION" },
   { id: "contact", label: "CONTACT" },
 ];
@@ -68,6 +69,7 @@ const SystemStatusBar: React.FC<SystemStatusBarProps> = ({ embedded = false, onN
     window.addEventListener("reveal-profile", scheduleUpdate);
     window.addEventListener("reveal-experiences", scheduleUpdate);
     window.addEventListener("reveal-projects", scheduleUpdate);
+    window.addEventListener("reveal-homeserver", scheduleUpdate);
 
     scheduleUpdate();
 
@@ -80,6 +82,7 @@ const SystemStatusBar: React.FC<SystemStatusBarProps> = ({ embedded = false, onN
       window.removeEventListener("reveal-profile", scheduleUpdate);
       window.removeEventListener("reveal-experiences", scheduleUpdate);
       window.removeEventListener("reveal-projects", scheduleUpdate);
+      window.removeEventListener("reveal-homeserver", scheduleUpdate);
       if (frameId !== 0) {
         window.cancelAnimationFrame(frameId);
       }
