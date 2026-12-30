@@ -1,7 +1,6 @@
-// The game around the Ember look: souls, bonfires and big words. Everything is kept in the visitor's own browser and nothing is sent anywhere.
+// The two worlds (Souls and Matrix), the looks, and the small game around them. Everything is kept in the visitor's own browser and nothing is sent anywhere.
 export type Theme = "ember" | "dark" | "light";
 export const THEMES: Theme[] = ["ember", "dark", "light"];
-export const THEME_NAMES: Record<Theme, string> = { ember: "Ember", dark: "Terminal", light: "Daylight" };
 const THEME_KEY = "theme-v3";
 
 /** Fill this in to add a "play it on the server itself" link. It shows the server's public address to every visitor. */
@@ -15,7 +14,19 @@ export const applyTheme = (theme: Theme) => {
   document.documentElement.setAttribute("data-theme", theme);
   try { window.localStorage.setItem(THEME_KEY, theme); } catch { /* private mode */ }
 };
-export const nextTheme = (theme: Theme): Theme => THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+
+/** The world picks the words, motifs and background. Daylight is only a bright look, and it keeps the world it was in. */
+export type World = "souls" | "matrix";
+export const WORLDS: World[] = ["souls", "matrix"];
+const WORLD_KEY = "world";
+const LOOK: Record<World, Theme> = { souls: "ember", matrix: "dark" };
+export const currentWorld = (): World => (document.documentElement.getAttribute("data-world") === "matrix" ? "matrix" : "souls");
+export const enterWorld = (world: World) => {
+  document.documentElement.setAttribute("data-world", world);
+  try { window.localStorage.setItem(WORLD_KEY, world); } catch { /* private mode */ }
+  applyTheme(LOOK[world]);
+};
+export const toggleDaylight = () => applyTheme(currentTheme() === "light" ? LOOK[currentWorld()] : "light");
 export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Journey = { souls: number; done: string[] };
@@ -35,5 +46,5 @@ export const earn = (deed: string, souls: number): boolean => {
   tell("realm-journey", journey);
   return true;
 };
-export const shout = (detail: Shout) => { if (currentTheme() === "ember") tell("realm-shout", detail); };
+export const shout = (detail: Shout) => tell("realm-shout", detail);
 export const burst = (x: number, y: number, count = 30) => tell("realm-burst", { x, y, count });

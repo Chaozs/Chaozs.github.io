@@ -1,19 +1,8 @@
 import React, { useEffect, useState } from "react";
 
-type SectionTarget = {
-  id: string;
-  label: string;
-};
+import { useWords, type SectionId } from "../../realm/words";
 
-const SECTION_TARGETS: SectionTarget[] = [
-  { id: "home", label: "START" },
-  { id: "about", label: "PROFILE" },
-  { id: "work", label: "WORK" },
-  { id: "projects", label: "PROJECTS" },
-  { id: "homeserver", label: "SERVER" },
-  { id: "emulator", label: "MISSION" },
-  { id: "contact", label: "CONTACT" },
-];
+const SECTION_TARGETS: { id: SectionId }[] = ["home", "about", "work", "projects", "homeserver", "emulator", "contact"].map((id) => ({ id: id as SectionId }));
 
 type SystemStatusBarProps = {
   embedded?: boolean;
@@ -22,6 +11,7 @@ type SystemStatusBarProps = {
 };
 
 const SystemStatusBar: React.FC<SystemStatusBarProps> = ({ embedded = false, onNavigate, utilityContent }) => {
+  const words = useWords();
   const [activeSection, setActiveSection] = useState<string>("home");
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -116,8 +106,8 @@ const SystemStatusBar: React.FC<SystemStatusBarProps> = ({ embedded = false, onN
                 onNavigate?.();
               }}
             >
-              <span className="system-status__index">{String(index + 1).padStart(2, "0")}</span>
-              <span className="system-status__label">{section.label}</span>
+              <span className="system-status__index">{words.index(index + 1)}</span>
+              <span className="system-status__label">{words.menu[section.id]}</span>
             </a>
           );
         })}

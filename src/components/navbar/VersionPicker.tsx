@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ARCHIVE_VERSIONS } from "../../archiveVersions";
 import AppIcon from "../shared/AppIcon";
+import { useWords } from "../../realm/words";
 
 type Props = {
   variant?: "desktop" | "mobile";
@@ -8,6 +9,7 @@ type Props = {
 };
 
 const VersionPicker: React.FC<Props> = ({ variant = "desktop", onNavigate }) => {
+  const words = useWords().nav;
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -69,7 +71,7 @@ const VersionPicker: React.FC<Props> = ({ variant = "desktop", onNavigate }) => 
         title="View a previous version"
       >
         <AppIcon name="history" className="version-picker__icon" />
-        <span className="version-picker__label">Versions</span>
+        <span className="version-picker__label">{words.versions}</span>
         <AppIcon name="chevron-down" className="version-picker__chevron" />
       </button>
       {open && (
@@ -79,7 +81,7 @@ const VersionPicker: React.FC<Props> = ({ variant = "desktop", onNavigate }) => 
           aria-label="Site versions"
         >
           <li className="version-picker__heading" role="presentation">
-            Past versions
+            {words.past}
           </li>
           {ARCHIVE_VERSIONS.map((v) => (
             <li key={v.id} role="option" aria-selected={false}>

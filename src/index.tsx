@@ -6,6 +6,7 @@ import 'normalize.css';
 import 'bootstrap/dist/css/bootstrap.css';
 import './style.css';
 import './realm/ember.css';
+import './realm/worlds.css';
 
 //import components
 import Navbar from './components/navbar/Navbar';
@@ -20,18 +21,12 @@ import LazySection from './components/shared/LazySection';
 import EmberBackground from './realm/EmberBackground';
 import HomeServerSection from './realm/HomeServerSection';
 import RealmOverlay from './realm/RealmOverlay';
-import { currentTheme } from './realm/realm';
+import WorldGlyphs from './realm/WorldGlyphs';
+import { useWorld } from './realm/words';
 
 const App: React.FC = () => {
     const [showMatrixBackground, setShowMatrixBackground] = useState(false);
-    const [theme, setTheme] = useState(currentTheme);
-
-    // The menu changes the look on the page itself; follow it
-    useEffect(() => {
-        const observer = new MutationObserver(() => setTheme(currentTheme()));
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        return () => observer.disconnect();
-    }, []);
+    const world = useWorld();
 
     useEffect(() => {
         const userAgent = window.navigator.userAgent;
@@ -56,8 +51,9 @@ const App: React.FC = () => {
 
     return (
         <React.Fragment>
-            {theme === 'ember' ? <EmberBackground /> : showMatrixBackground ? <MatrixBackground /> : null}
-            {theme === 'ember' ? <RealmOverlay /> : null}
+            {world === 'souls' ? <EmberBackground /> : showMatrixBackground ? <MatrixBackground /> : null}
+            {world === 'matrix' ? <WorldGlyphs /> : null}
+            <RealmOverlay />
             <a className="skip-link" href="#main-content">
                 Skip to main content
             </a>

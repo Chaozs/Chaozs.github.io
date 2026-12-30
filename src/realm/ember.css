@@ -1,5 +1,5 @@
-/* The Ember look: a ruined hall lit by a bonfire. It only applies with data-theme="ember"; the terminal and daylight looks stay as they were.
-   Also the home server section, which works in all three. */
+/* The Ember look: a ruined hall lit by a bonfire. It only applies with data-theme="ember"; the shapes and motifs of each world are in worlds.css.
+   Also the home server section, which works in every look. */
 html[data-theme="ember"] {
   color-scheme: dark;
   --font-serif: "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif;
@@ -50,7 +50,6 @@ html[data-theme="ember"] ::selection { background: #7a451c; color: #fff; }
 .ember-torch { position: absolute; left: -380px; top: -380px; width: 760px; height: 760px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 160, 70, 0.17), transparent 66%); transform: translate(50vw, 60vh); }
 .ember-canvas { position: fixed; inset: 0; z-index: 1040; width: 100%; height: 100%; pointer-events: none; }
 /* opening */
-.intro-hearth { display: none; }
 html[data-theme="ember"] .intro { min-height: 620px; background: none; }
 html[data-theme="ember"] .intro-hearth { position: absolute; inset: 0; display: block; overflow: hidden; }
 .intro-hearth__art, .intro-hearth__art svg { position: absolute; inset: 0; width: 100%; height: 100%; }

@@ -3,7 +3,9 @@ import resumePdf from "../../ThienTrandinhResume.pdf";
 import AppIcon from "../shared/AppIcon";
 import SystemStatusBar from "./SystemStatusBar";
 import VersionPicker from "./VersionPicker";
-import { THEME_NAMES, applyTheme, currentTheme, nextTheme, type Theme } from "../../realm/realm";
+import WorldSwitch from "../../realm/WorldSwitch";
+import { useWords } from "../../realm/words";
+import { toggleDaylight } from "../../realm/realm";
 
 const MOBILE_BREAKPOINT = 767.98;
 const NAVBAR_REDUCE_OFFSET = 50;
@@ -26,7 +28,7 @@ const syncNavbarScrollState = (navbar: HTMLElement) => {
 };
 
 const Navbar: React.FC = () => {
-  const [theme, setTheme] = useState<Theme>(currentTheme);
+  const words = useWords().nav;
   const [isMobileStatusOpen, setIsMobileStatusOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
 
@@ -102,10 +104,6 @@ const Navbar: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
-
-  useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth > MOBILE_BREAKPOINT) {
         setIsMobileStatusOpen(false);
@@ -149,7 +147,7 @@ const Navbar: React.FC = () => {
   }, [isMobileStatusOpen]);
 
   const handleThemeToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setTheme(nextTheme);
+    toggleDaylight();
     event.currentTarget.blur();
   };
 
@@ -163,7 +161,7 @@ const Navbar: React.FC = () => {
       <div className="container-fluid navbar-shell">
         <div className="navbar-utility-spacer" aria-hidden="true">
           <div className="navbar-brand-block">
-            <div className="navbar-brand-block__eyebrow">Node</div>
+            <div className="navbar-brand-block__eyebrow">{words.source}</div>
             <a
               className="navbar-brand-block__title navbar-brand-block__title--link"
               href="https://github.com/Chaozs/Chaozs.github.io"
@@ -187,7 +185,7 @@ const Navbar: React.FC = () => {
               onClick={() => setIsMobileStatusOpen(true)}
               aria-expanded="false"
               aria-controls="mobileStatusOverlay"
-              aria-label="Open section status navigation"
+              aria-label={words.menu}
             >
               <span className="navbar-status-toggle__icon" aria-hidden="true">
                 <AppIcon name="bars" />
@@ -215,8 +213,8 @@ const Navbar: React.FC = () => {
                     type="button"
                     className="nav-mobile-action nav-mobile-action--theme"
                     onClick={handleThemeToggle}
-                    aria-label={`Look: ${THEME_NAMES[theme]}. Switch to ${THEME_NAMES[nextTheme(theme)]}`}
-                    title={`Look: ${THEME_NAMES[theme]}. Switch to ${THEME_NAMES[nextTheme(theme)]}`}
+                    aria-label="Turn daylight on or off"
+                    title="Daylight"
                   >
                     <span className="nav-mobile-action__icon" aria-hidden="true">
                       <AppIcon name="sun" />
@@ -226,7 +224,7 @@ const Navbar: React.FC = () => {
                     type="button"
                     className="nav-mobile-action nav-mobile-action--close"
                     onClick={() => setIsMobileStatusOpen(false)}
-                    aria-label="Close section status navigation"
+                    aria-label={words.close}
                   >
                     <span className="nav-mobile-action__icon" aria-hidden="true">
                       <AppIcon name="chevron-up" />
@@ -238,13 +236,15 @@ const Navbar: React.FC = () => {
           />
         </div>
 
+        <WorldSwitch />
+
         <div className="navbar-utility">
           <a className="nav-link nav-resume-button" href={resumePdf} download>
             <span className="nav-resume-button__icon" aria-hidden="true">
               <AppIcon name="download" />
             </span>
             <span className="nav-resume-button__content">
-              <span className="nav-resume-button__eyebrow">File</span>
+              <span className="nav-resume-button__eyebrow">{words.resume}</span>
               <span className="nav-resume-button__label">Resume</span>
             </span>
           </a>
@@ -253,8 +253,8 @@ const Navbar: React.FC = () => {
             type="button"
             className="theme-toggle"
             onClick={handleThemeToggle}
-            aria-label={`Look: ${THEME_NAMES[theme]}. Switch to ${THEME_NAMES[nextTheme(theme)]}`}
-            title={`Look: ${THEME_NAMES[theme]}. Switch to ${THEME_NAMES[nextTheme(theme)]}`}
+            aria-label="Turn daylight on or off"
+            title="Daylight"
           >
             <AppIcon name="sun" className="theme-toggle__icon" />
           </button>

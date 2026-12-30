@@ -238,7 +238,7 @@ export const useDosPlayer = ({
         if (!isMountedRef.current) {
           return;
         }
-        setLoadError(error instanceof Error ? error.message : "Failed to load mission console.");
+        setLoadError(error instanceof Error ? error.message : "The game did not load. Reload the page to try again.");
         setIsReady(false);
         setIsRunning(false);
         setHasClickedStart(false);

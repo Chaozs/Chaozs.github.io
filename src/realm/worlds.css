@@ -1,0 +1,127 @@
+/* The motifs of the two worlds. Colours come from the look (ember, dark or light); shapes, borders, fonts and movement come from data-world. */
+/* ---- the switch */
+.world-switch { display: inline-flex; flex: none; align-self: center; padding: 3px; border: 1px solid var(--border-color); background: var(--surface-3); }
+html[data-world="matrix"] .world-switch { border-radius: 8px; }
+.world-switch__side { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 38px; padding: 0 0.7rem; border: 0; border-radius: 0; background: none; color: var(--text-muted); font-size: 0.86rem; font-weight: 600; transition: background-color 0.2s, color 0.2s; }
+.world-switch__side .app-icon { width: 17px; height: 17px; }
+.world-switch__side:hover { color: var(--text-heading); }
+.world-switch__side[aria-pressed="true"] { background: var(--accent-strong); color: #fff; }
+html[data-theme="ember"] .world-switch__side[aria-pressed="true"] { background: linear-gradient(#f7bb74, #df8f3e); color: #231003; }
+html[data-theme="dark"] .world-switch__side[aria-pressed="true"] { border-radius: 5px; background: var(--accent); color: #04140a; }
+.world-switch__side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---- titles */
+.world-head { margin-bottom: 1.6rem; }
+.world-head__title { margin: 0; color: var(--text-heading); font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; }
+.world-head__line { margin: 0.3rem 0 0; color: var(--text-muted); }
+.world-head--souls { text-align: center; color: var(--accent); }
+.world-head--souls .world-head__title { font-family: var(--font-serif); font-weight: 400; }
+.world-head--souls .world-head__line { font-family: var(--font-serif); font-size: 1.1rem; }
+.world-head__sword { display: block; width: min(420px, 82%); margin: 0 auto 0.6rem; }
+.world-head__flame { transform-box: fill-box; transform-origin: 50% 100%; animation: k-flicker 0.8s steps(6) infinite alternate; }
+.world-head--matrix { padding: 0.9rem 1.1rem; border-left: 3px solid var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
+.world-head--matrix .world-head__title { font-family: var(--font-mono); font-weight: 600; font-size: clamp(1.4rem, 3.4vw, 2rem); }
+.world-head--matrix .world-head__line { font-family: var(--font-mono); color: var(--accent); font-size: 0.95rem; }
+.world-head--matrix .world-head__line::after { content: ""; display: inline-block; width: 0.6em; height: 1.1em; margin-left: 0.4em; vertical-align: -0.2em; background: var(--accent); animation: terminal-caret-blink 1.15s steps(1, end) infinite; }
+@media (max-width: 767.98px) { .profile-section-header { display: block; } }
+
+/* ---- opening */
+.intro { min-height: 620px; }
+.intro .intro-hearth { position: absolute; inset: 0; display: block; overflow: hidden; }
+html[data-world="matrix"] .intro { background: none; }
+html[data-world="matrix"] .intro-hearth::after { background: linear-gradient(transparent 70%, var(--page-bg)); }
+html[data-world="matrix"] .intro-hearth__art { -webkit-mask-image: radial-gradient(ellipse 62% 74% at 50% 72%, #000 40%, transparent); mask-image: radial-gradient(ellipse 62% 74% at 50% 72%, #000 40%, transparent); }
+html[data-world="matrix"] .intro-hearth__fire { width: 190px; height: 30%; }
+.intro .intro-content { z-index: 2; pointer-events: none; }
+.intro .intro-content :is(form, a, button, .intro-telemetry) { pointer-events: auto; }
+.intro .intro-content { padding-top: 6.5rem; padding-bottom: 24vh; }
+.corridor { opacity: 0.8; }
+.corridor .ring { animation: corridor-ring 3s linear infinite; animation-delay: calc(var(--i) * 0.22s); }
+.corridor .glow { transform-box: fill-box; transform-origin: center; animation: k-glow 2.4s ease-in-out infinite alternate; }
+.corridor .door { transition: transform 0.6s; transform-box: fill-box; transform-origin: 0 50%; }
+.intro-hearth:has(.intro-hearth__fire:is(:hover, :focus-visible)) .corridor .door { transform: scaleX(0.35); }
+@keyframes corridor-ring { 0%, 70%, 100% { stroke-width: 1.4; } 12% { stroke-width: 3.6; stroke: #b8ffd0; } }
+html[data-theme="light"] .intro-hearth { opacity: 0.16; }
+html[data-theme="light"] .intro-hearth::after { background: linear-gradient(transparent 60%, var(--page-bg)); }
+.world-glyphs { position: fixed; inset: 0; z-index: 1055; overflow: hidden; pointer-events: none; }
+.world-glyphs i { position: absolute; color: #7dffa6; font: 700 18px "MS Gothic", "Noto Sans JP", monospace; text-shadow: 0 0 10px #3bd16f; }
+
+/* ---- Souls: iron, parchment and wax */
+html[data-world="souls"] :is(.intro-telemetry__label, .intro-telemetry__value, .intro-command-bar__titlebar, .intro-command-bar__input, .intro-command-bar__input-measure, .intro-command-bar__ghost, .intro-command-bar__hint-label, .work-dossier__eyebrow, .work-dossier__toggle-label, .work-status-chip, .work-date, .work-decrypt-header, .work-meta-row__label, .work-highlights-terminal__header, .work-highlights-terminal__index, .work-embed-label, .profile-nameplate__eyebrow, .profile-nameplate__title, .profile-cred-card__eyebrow, .about-dossier__eyebrow, .about-dossier__title, .about-dossier__chip, .about-dossier__tap-hint, .about-dossier__lock-icon, .contact-panel-heading__eyebrow, .contact-panel-heading__title, .contact-submit-button__label, .emulator-roster-label, .emulator-start-text, .emulator-game-button__label, .system-status__label, .system-status__index) { font-family: var(--font-serif); text-transform: none; letter-spacing: 0.015em; }
+html[data-world="souls"] :is(.work-highlights-terminal__body, .work-meta-row__value, .work-embed__launcher) { font-family: var(--font-sans); letter-spacing: 0; text-transform: none; }
+html[data-world="souls"] :is(.intro-telemetry__label, .work-dossier__eyebrow, .work-status-chip, .work-date, .work-meta-row__label, .profile-nameplate__eyebrow, .profile-cred-card__eyebrow, .contact-panel-heading__eyebrow, .emulator-roster-label, .about-dossier__chip, .about-dossier__eyebrow) { font-size: 0.95rem; font-weight: 400; }
+html[data-world="souls"] :is(.profile-nameplate__title, .contact-panel-heading__title, .work-dossier__title) { font-size: 1.6rem; font-weight: 400; }
+html[data-world="souls"] :is(.intro-command-bar__input, .intro-command-bar__input-measure, .intro-command-bar__ghost) { font-size: 1.1rem; font-weight: 400; }
+html[data-world="souls"] :is(.intro-telemetry__value, .work-highlights-terminal__header, .work-decrypt-header, .emulator-game-button__label, .contact-submit-button__label) { font-size: 1.08rem; font-weight: 400; }
+html[data-world="souls"] .system-status__label { font-weight: 400; }
+@media (min-width: 1501px) { html[data-world="souls"] .system-status__label { font-size: 1rem; } }
+html[data-world="souls"] :is(.surface-card, .terminal-section-header__command, .work-detail-copy--summary, .work-highlights-terminal, .profile-nameplate, .profile-cred-card, .intro-telemetry, .intro-telemetry__item, .intro-command-bar__shell, .intro-command-bar__hint, .intro-command-bar__body, .work-dossier__toggle, .work-status-chip, .work-date, .about-dossier__chip, .about-dossier__seal-card, .contact-submit-button, .contact-relay-link, .contact-form-panel, .contact-alt-channel, .emulator-game-button, .emulator-frame-wrap, .system-status, .system-status__item, .nav-resume-button, .version-picker__trigger, .theme-toggle, .form-control, .work-embed__launcher) { border-radius: 2px !important; }
+/* iron corners on the big frames */
+html[data-world="souls"] .section-shell__container { position: relative; padding-top: 34px !important; border: 1px solid var(--border-color); border-radius: 2px !important; }
+html[data-world="souls"] .section-shell__container::before { content: ""; position: absolute; inset: 7px; z-index: 0; border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); pointer-events: none; clip-path: polygon(0 0, 74px 0, 74px 3px, calc(100% - 74px) 3px, calc(100% - 74px) 0, 100% 0, 100% 74px, calc(100% - 3px) 74px, calc(100% - 3px) calc(100% - 74px), 100% calc(100% - 74px), 100% 100%, calc(100% - 74px) 100%, calc(100% - 74px) calc(100% - 3px), 74px calc(100% - 3px), 74px 100%, 0 100%, 0 calc(100% - 74px), 3px calc(100% - 74px), 3px 74px, 0 74px); }
+html[data-world="souls"] .section-shell__container::after { content: ""; position: absolute; left: 50%; top: -9px; width: 17px; height: 17px; transform: translateX(-50%) rotate(45deg); border: 1px solid var(--accent); background: var(--page-bg); }
+html[data-world="souls"] .section-shell__container > * { position: relative; z-index: 1; }
+/* work: a chapter with a wax seal */
+html[data-world="souls"] .work-dossier__eyebrow::before { content: "✦ "; color: var(--accent); }
+html[data-world="souls"] .work-dossier__stamp { display: grid; place-items: center; width: 92px; height: 92px; padding: 0; border: 0; border-radius: 46% 54% 51% 49% / 53% 47% 55% 45%; background: radial-gradient(circle at 36% 30%, #c94a38, #8e241c 55%, #5e130f); box-shadow: inset 0 0 0 7px #74190f66, 0 3px 10px #0009; color: #ffd9c4; text-align: center; text-transform: none; letter-spacing: 0; line-height: 1.15; }
+html[data-world="souls"] .work-dossier__stamp span { font: 400 0.95rem/1.15 var(--font-serif); max-width: 5em; }
+html[data-world="souls"] .work-decrypt-header { padding-right: 104px; font-size: 1.35rem; color: var(--text-heading); }
+html[data-world="souls"] .work-detail-copy--summary { padding-right: 1rem; }
+html[data-world="souls"] .work-highlights-terminal__header { font-size: 1.15rem; }
+html[data-world="souls"] .work-highlights-terminal__line { grid-template-columns: 1.9rem minmax(0, 1fr); }
+html[data-world="souls"] .work-highlights-terminal__line.is-visible { animation: ink-in 0.7s ease-out both; animation-delay: calc(var(--line, 0) * 0.16s); }
+@keyframes ink-in { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: none; } }
+html[data-world="souls"] .work-box.is-expanded .work-dossier { background-image: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%); }
+/* profile: behind fog */
+html[data-world="souls"] .about-dossier__seal-card { border-radius: 50% 50% 2px 2px / 32% 32% 2px 2px !important; padding-top: 3.2rem; overflow: hidden; border-color: var(--accent); }
+html[data-world="souls"] .about-dossier__seal-card::before { background: radial-gradient(ellipse at 30% 40%, #f7e4c238, transparent 55%), radial-gradient(ellipse at 74% 66%, #f7e4c22e, transparent 52%), linear-gradient(#f2ac5e1c, transparent); animation: fog-roll 6s ease-in-out infinite alternate; }
+@keyframes fog-roll { from { transform: translateX(-6%) scale(1.15); } to { transform: translateX(6%) scale(1.3); } }
+html[data-world="souls"] .about-dossier__lock-ring { border: 0; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent), transparent 68%); box-shadow: none; }
+html[data-world="souls"] .about-dossier__lock-icon { font-size: 1.15rem; margin-top: 4.4rem; }
+html[data-world="souls"] .about-dossier__lock-glyph { opacity: 1; inset: 10px 14px 22px; color: var(--accent); }
+/* doors: game list and buttons */
+html[data-world="souls"] .emulator-game-button.is-active::before { content: "✦"; margin-right: 0.5rem; color: currentColor; }
+html[data-world="souls"] .intro-telemetry__item { border: 0; border-left: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); background: none; box-shadow: none; }
+html[data-world="souls"] .intro-command-bar__titlebar { font-size: 1.05rem; }
+html[data-world="souls"] .intro-command-bar__cursor { width: 2px; border-radius: 0; box-shadow: none; }
+html[data-world="souls"] .intro-title__cursor { display: none; }
+/* menu: passed bonfires burn */
+html[data-world="souls"] .system-status__item.is-complete .system-status__index { color: var(--accent); }
+
+/* ---- Matrix: glass, brackets and glowing type */
+html[data-world="matrix"] { --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; }
+html[data-world="matrix"] :is(h1, h2, h3, h4, h5, .realm-stage__said) { font-family: var(--font-mono); }
+html[data-theme="dark"] .intro-title { text-shadow: 0 0 26px rgba(59, 209, 111, 0.75), 0 0 4px #000; }
+html[data-theme="dark"] .section-shell__container { border: 1px solid #1d5c33; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(59, 209, 111, 0.05); }
+html[data-world="matrix"] .section-shell__container { position: relative; background-image: repeating-linear-gradient(transparent 0 3px, color-mix(in srgb, var(--accent) 4%, transparent) 3px 4px); }
+html[data-world="matrix"] .section-shell__container::before { content: ""; position: absolute; inset: -1px; border: 2px solid var(--accent); pointer-events: none; clip-path: polygon(0 0, 26px 0, 26px 3px, calc(100% - 26px) 3px, calc(100% - 26px) 0, 100% 0, 100% 26px, calc(100% - 3px) 26px, calc(100% - 3px) calc(100% - 26px), 100% calc(100% - 26px), 100% 100%, calc(100% - 26px) 100%, calc(100% - 26px) calc(100% - 3px), 26px calc(100% - 3px), 26px 100%, 0 100%, 0 calc(100% - 26px), 3px calc(100% - 26px), 3px 26px, 0 26px); }
+html[data-world="matrix"] .work-dossier__stamp { transform: none; border-width: 1px; border-radius: 4px; font-size: 0.78rem; }
+html[data-world="matrix"] .work-dossier__stamp span::before { content: "✓ "; }
+html[data-world="matrix"] .work-dossier__stamp.is-visible { animation: none; opacity: 1; }
+html[data-world="matrix"] .work-decrypt-header::before { content: "// "; }
+html[data-world="matrix"] :is(.work-dossier__stamp, .profile-nameplate__eyebrow, .contact-panel-heading__eyebrow, .work-highlights-terminal__header, .about-dossier__eyebrow, .about-dossier__chip) { text-transform: none; letter-spacing: 0.03em; }
+html[data-world="matrix"] .realm-hall .realm-portrait { position: relative; }
+html[data-world="matrix"] .realm-hall .keeper { filter: grayscale(1) sepia(1) hue-rotate(72deg) saturate(3.2) brightness(0.95) contrast(1.05); }
+html[data-world="matrix"] .realm-hall .realm-portrait::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, #0006 2px 4px); pointer-events: none; }
+
+/* ---- over the page, in Matrix */
+html[data-world="matrix"] .realm-overlay { font-family: var(--font-mono); color: #d9ffe4; }
+html[data-world="matrix"] .realm-banner b { font-size: clamp(1.7rem, 5.6vw, 3.8rem); font-weight: 600; letter-spacing: 0.04em; text-indent: 0; text-transform: none; color: #9dffbf; text-shadow: 0 0 26px #3bd16f; }
+html[data-world="matrix"] .realm-banner b:not(:empty)::before { content: "> "; }
+html[data-world="matrix"] :is(.realm-lit, .realm-souls) { border-color: #2a9a52; background: #04140aee; border-radius: 4px; }
+html[data-world="matrix"] :is(.realm-lit, .realm-souls) i { width: 14px; height: 14px; background: linear-gradient(#3bd16f 0 0) 0 0 / 5px 5px no-repeat, linear-gradient(#3bd16f 0 0) 100% 0 / 5px 5px no-repeat, linear-gradient(#3bd16f 0 0) 0 100% / 5px 5px no-repeat, linear-gradient(#9dffbf 0 0) 100% 100% / 5px 5px no-repeat; clip-path: none; }
+html[data-world="matrix"] .realm-boss { background: #04140ae0; font-size: 0.88rem; }
+html[data-world="matrix"] .realm-boss div { border-color: #2a9a52; background: #020a05; }
+html[data-world="matrix"] .realm-boss div i { background: repeating-linear-gradient(90deg, #3bd16f 0 9px, transparent 9px 12px); }
+@media (prefers-reduced-motion: reduce) { .world-head *, .world-head--matrix .world-head__line::after, .corridor *, .about-dossier__seal-card::before, .work-highlights-terminal__line { animation: none !important; transition: none !important; } }
+/* ---- fits */
+html[data-world="souls"] :is(.work-dossier__title, .about-dossier__title) { text-transform: none; }
+html[data-world="souls"] :is(.system-status__track, .intro-command-bar__command-line, .contact-panel-heading, .emulator-game-toggle) { border-radius: 2px !important; }
+.intro .intro-subtitle { text-shadow: 0 0 12px var(--page-bg), 0 1px 8px var(--page-bg), 0 0 3px var(--page-bg); }
+@media (min-width: 1000px) and (max-width: 1500px) { html[data-world="souls"] .system-status__track .system-status__label { font-size: 0.88rem; } }
+@media (max-width: 767.98px) { .world-switch { margin: 0.55rem 0 0 0.6rem; } html[data-world="matrix"] .intro .intro-title { font-size: clamp(1.7rem, 8.6vw, 2.6rem); } }
+@media (min-width: 768px) and (max-width: 1250px) { .navbar-shell .world-switch__side { padding: 0 0.55rem; } .navbar-shell .version-picker__label { display: none; } }
+@media (min-width: 768px) and (max-width: 1100px) { .navbar-shell .world-switch__side span { font-size: 0.78rem; } .navbar-shell .world-switch__side .app-icon { display: none; } }
+html[data-world="souls"] .intro .intro-title { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0.01em; }
+html[data-theme="light"] :is(.ember-canvas, .ember-hall) { display: none; }
+@media (prefers-reduced-motion: reduce) { .app-content *, .app-content *::before, .app-content *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }

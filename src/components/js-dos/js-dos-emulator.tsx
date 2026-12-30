@@ -5,6 +5,7 @@ import type { GameId } from "./types";
 import { useDosPlayer } from "./use-dos-player";
 import { useHideDosMessages } from "./use-hide-dos-messages";
 import { usePointerLock } from "./use-pointer-lock";
+import { useWords } from "../../realm/words";
 import { useWolf3dKeyRemap } from "./use-wolf3d-key-remap";
 
 const GAME_BUNDLE_URLS: Record<GameId, string> = {
@@ -35,6 +36,7 @@ type JSDosEmulatorProps = {
 const MOUSE_SENSITIVE_GAMES = new Set<GameId>(["doom", "wolf3d"]);
 
 const JSDosEmulator: React.FC<JSDosEmulatorProps> = ({ activeGame }) => {
+  const words = useWords().games;
   const [showControls, setShowControls] = useState(true);
   const [mouseSensitivity, setMouseSensitivity] = useState(0.6);
   const mouseSensitivityRef = useRef(0.6);
@@ -120,14 +122,14 @@ const JSDosEmulator: React.FC<JSDosEmulatorProps> = ({ activeGame }) => {
     : loadError
       ? loadError
     : (hasClickedStart
-        ? (isReady ? `Deploying ${activeGameLabel}...` : "Initializing mission console...")
-        : "Click to deploy");
+        ? (isReady ? words.entering(activeGameLabel) : words.loading)
+        : words.start);
 
   return (
     <>
       {activeGame === "doom" ? (
         <p className="emulator-lead">
-          Mission briefing: this site can run {activeGameLabel}.
+          {words.lead(activeGameLabel)}
         </p>
       ) : null}
       <EmulatorShell
@@ -158,10 +160,10 @@ const JSDosEmulator: React.FC<JSDosEmulatorProps> = ({ activeGame }) => {
       </EmulatorShell>
       {isReady && activeGame === "doom" ? (
         <p className="emulator-instructions">
-          When the main menu loads, press <span className="emulator-key">Enter</span> to begin the mission.
+          When the main menu loads, press <span className="emulator-key">Enter</span> {words.begin}
         </p>
       ) : null}
-      <p className="emulator-hint">Tip: Click the mission window to focus input. Controls live in the top-right overlay.</p>
+      <p className="emulator-hint">{words.tip}</p>
     </>
   );
 };

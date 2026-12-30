@@ -1,6 +1,7 @@
 import React from "react";
 import ControlsOverlay from "../js-dos/ControlsOverlay";
 import type { ControlSection } from "../js-dos/controls";
+import { useWords } from "../../realm/words";
 
 type EmulatorShellProps = {
   statusText?: string;
@@ -33,6 +34,7 @@ const EmulatorShell: React.FC<EmulatorShellProps> = ({
   onSensitivityChange,
   children,
 }) => {
+  const words = useWords().games;
   const handleOverlayKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (!onStart) {
       return;
@@ -74,7 +76,7 @@ const EmulatorShell: React.FC<EmulatorShellProps> = ({
           />
         ) : null}
       </div>
-      {showMobileNote ? <p className="emulator-mobile-note">Mission controls only work on desktop.</p> : null}
+      {showMobileNote ? <p className="emulator-mobile-note">{words.phone}</p> : null}
     </>
   );
 };

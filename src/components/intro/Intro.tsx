@@ -2,37 +2,42 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Typed from "typed.js";
 import AppIcon from "../shared/AppIcon";
 import hearthArt from "../../realm/hearth";
-import { THEME_NAMES, burst, currentTheme, earn, shout } from "../../realm/realm";
+import corridorArt from "../../realm/corridor";
+import { WORLDS, burst, currentTheme, earn, enterWorld, shout, toggleDaylight, type World } from "../../realm/realm";
+import { WORDS, useWords, useWorld } from "../../realm/words";
 
 const FINAL_NAME = "Thien Trandinh";
-const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
 const CREATOR_TIME_ZONE = "America/Toronto";
 const CREATOR_NODE = "Toronto";
-const HERO_COMMANDS = ["profile", "experiences", "server", "mission", "contact"] as const;
-const HERO_COMMAND_PREFIX = "cd ";
+const HERO_COMMANDS = ["profile", "experiences", "projects", "server", "games", "contact", "souls", "matrix", "daylight"] as const;
+type HeroCommand = (typeof HERO_COMMANDS)[number];
+/** Any of these may be typed in either world */
+const ANY_PREFIX = /^(?:(?:cd|travel|go|to)\s+)+/;
 
-const heroTargetMap: Record<(typeof HERO_COMMANDS)[number], string> = {
+const heroTargetMap: Partial<Record<HeroCommand, string>> = {
   profile: "about",
   experiences: "work",
+  projects: "projects",
   server: "homeserver",
-  mission: "emulator",
+  games: "emulator",
   contact: "contact",
 };
 
 const heroRevealEvents: Partial<Record<string, string[]>> = {
   about: ["reveal-profile"],
   work: ["reveal-experiences"],
+  projects: ["reveal-experiences", "reveal-projects"],
   homeserver: ["reveal-profile", "reveal-experiences", "reveal-projects", "reveal-homeserver"],
   emulator: ["reveal-profile", "reveal-experiences", "reveal-projects", "reveal-homeserver"],
   contact: ["reveal-profile", "reveal-experiences", "reveal-projects", "reveal-homeserver"],
 };
 
-const clampCommandSelection = (input: HTMLInputElement | null) => {
+const clampCommandSelection = (input: HTMLInputElement | null, prefix: string) => {
   if (!input) {
     return;
   }
 
-  const prefixLength = HERO_COMMAND_PREFIX.length;
+  const prefixLength = prefix.length;
   const nextStart = Math.max(input.selectionStart ?? prefixLength, prefixLength);
   const nextEnd = Math.max(input.selectionEnd ?? nextStart, prefixLength);
 
@@ -41,23 +46,23 @@ const clampCommandSelection = (input: HTMLInputElement | null) => {
   }
 };
 
-const scheduleCommandSelectionClamp = (input: HTMLInputElement | null) => {
+const scheduleCommandSelectionClamp = (input: HTMLInputElement | null, prefix: string) => {
   requestAnimationFrame(() => {
-    clampCommandSelection(input);
+    clampCommandSelection(input, prefix);
   });
 };
 
-const coerceHeroCommandValue = (rawValue: string): string => {
+const coerceHeroCommandValue = (rawValue: string, prefix: string): string => {
   const trimmedValue = rawValue.trim();
   if (!trimmedValue) {
-    return HERO_COMMAND_PREFIX;
+    return prefix;
   }
 
-  if (rawValue.toLowerCase().startsWith(HERO_COMMAND_PREFIX)) {
-    return `${HERO_COMMAND_PREFIX}${rawValue.slice(HERO_COMMAND_PREFIX.length)}`;
+  if (rawValue.toLowerCase().startsWith(prefix)) {
+    return `${prefix}${rawValue.slice(prefix.length)}`;
   }
 
-  return `${HERO_COMMAND_PREFIX}${normalizeHeroCommand(rawValue)}`;
+  return `${prefix}${normalizeHeroCommand(rawValue)}`;
 };
 
 const normalizeHeroCommand = (input: string): string => {
@@ -66,11 +71,7 @@ const normalizeHeroCommand = (input: string): string => {
     return "";
   }
 
-  if (normalizedInput.startsWith(HERO_COMMAND_PREFIX)) {
-    return normalizedInput.slice(HERO_COMMAND_PREFIX.length).trimStart();
-  }
-
-  return normalizedInput;
+  return normalizedInput.replace(ANY_PREFIX, "");
 };
 
 const formatUptime = (totalSeconds: number): string => {
@@ -78,14 +79,6 @@ const formatUptime = (totalSeconds: number): string => {
   const minutes = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, "0");
   const seconds = Math.floor(totalSeconds % 60).toString().padStart(2, "0");
   return `${hours}:${minutes}:${seconds}`;
-};
-
-const getThemeLabel = (): string => {
-  if (typeof document === "undefined") {
-    return "DARK_MODE";
-  }
-
-  return THEME_NAMES[currentTheme()].toUpperCase();
 };
 
 const getTelemetrySnapshot = () => {
@@ -103,7 +96,7 @@ const getTelemetrySnapshot = () => {
   };
 };
 
-const getCommandMatch = (input: string): (typeof HERO_COMMANDS)[number] | null => {
+const getCommandMatch = (input: string): HeroCommand | null => {
   const normalizedInput = normalizeHeroCommand(input);
   if (!normalizedInput) {
     return null;
@@ -113,11 +106,6 @@ const getCommandMatch = (input: string): (typeof HERO_COMMANDS)[number] | null =
 };
 
 const getCommandSuggestion = (input: string): string => {
-  const trimmedInput = input.trimStart().toLowerCase();
-  if (!trimmedInput.startsWith(HERO_COMMAND_PREFIX)) {
-    return "";
-  }
-
   const normalizedInput = normalizeHeroCommand(input);
   const matchedCommand = getCommandMatch(input);
 
@@ -129,16 +117,18 @@ const getCommandSuggestion = (input: string): string => {
 };
 
 const Intro: React.FC = () => {
+  const world = useWorld();
+  const words = useWords().hero;
+  const prefix = words.prefix;
   const typedRef = useRef<HTMLSpanElement | null>(null);
   const commandInputRef = useRef<HTMLInputElement | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [isNameResolved, setIsNameResolved] = useState(false);
   const misses = useRef(0);
-  const hearth = useMemo(() => ({ __html: hearthArt() as string }), []);
-  const [themeLabel, setThemeLabel] = useState(getThemeLabel);
+  const scene = useMemo(() => ({ __html: world === "souls" ? (hearthArt() as string) : corridorArt() }), [world]);
   const [uptimeSeconds, setUptimeSeconds] = useState(0);
   const [telemetrySnapshot, setTelemetrySnapshot] = useState(getTelemetrySnapshot);
-  const [commandValue, setCommandValue] = useState(`${HERO_COMMAND_PREFIX}experiences`);
+  const [commandValue, setCommandValue] = useState(`${prefix}experiences`);
   const [commandError, setCommandError] = useState("");
   const commandSuggestion = getCommandSuggestion(commandValue);
 
@@ -150,6 +140,8 @@ const Intro: React.FC = () => {
       return;
     }
 
+    const glyphs = WORDS[world].hero.glyphs;
+    setIsNameResolved(false);
     let revealProgress = 0;
     const revealStep = 0.45;
     const intervalId = window.setInterval(() => {
@@ -165,7 +157,7 @@ const Intro: React.FC = () => {
           if (index < lockedCount) {
             return FINAL_NAME[index];
           }
-          return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+          return glyphs[Math.floor(Math.random() * glyphs.length)];
         })
         .join("");
 
@@ -181,7 +173,13 @@ const Intro: React.FC = () => {
     return () => {
       window.clearInterval(intervalId);
     };
-  }, []);
+  }, [world]);
+
+  // What was typed stays when the world changes; only the word before it is swapped
+  useEffect(() => {
+    setCommandValue((typed) => `${prefix}${normalizeHeroCommand(typed)}`);
+    setCommandError("");
+  }, [prefix]);
 
   const navigateToSection = (sectionId: string) => {
     const nav = document.getElementById("mainNav");
@@ -230,20 +228,35 @@ const Intro: React.FC = () => {
 
   const handleCommandSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const normalizedCommand = normalizeHeroCommand(commandValue) as (typeof HERO_COMMANDS)[number];
-    if ((normalizedCommand as string) === "bonfire") {
+    const normalizedCommand = normalizeHeroCommand(commandValue) as HeroCommand;
+    if (["bonfire", "rest", "reboot"].includes(normalizedCommand)) {
       setCommandError("");
       burst(window.innerWidth / 2, window.innerHeight * 0.75, 80);
-      shout({ text: "Rested", under: earn("secret-bonfire", 200) ? "A hidden command. 200 souls." : "The fire knows you." });
+      shout({ text: words.secret[0], under: earn("secret-bonfire", 200) ? words.secret[1] : words.secret[2] });
+      return;
+    }
+    if (WORLDS.includes(normalizedCommand as World)) {
+      const next = normalizedCommand as World;
+      if (next === world && currentTheme() !== "light") {
+        setCommandError(`You are already in ${WORDS[next].worldName}.`);
+        return;
+      }
+      enterWorld(next);
+      shout({ text: WORDS[next].game.arrive[0], under: WORDS[next].game.arrive[1] });
+      return;
+    }
+    if (normalizedCommand === "daylight") {
+      setCommandError("");
+      toggleDaylight();
       return;
     }
     const targetId = heroTargetMap[normalizedCommand];
 
     if (!targetId) {
-      setCommandError("Enter profile, experiences, server, mission, or contact.");
+      setCommandError(words.lost);
       misses.current += 1;
       if (misses.current % 3 === 0) {
-        shout({ text: "You died", under: "That path leads nowhere. Try one of the names below.", tone: "#c8322a" });
+        shout({ text: words.fall[0], under: words.fall[1], tone: world === "souls" ? "#c8322a" : undefined });
       }
       return;
     }
@@ -254,6 +267,11 @@ const Intro: React.FC = () => {
 
   useEffect(() => {
     if (!isNameResolved || !typedRef.current) {
+      return;
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      typedRef.current.textContent = "Software Engineer, Full Stack Developer";
       return;
     }
 
@@ -284,36 +302,21 @@ const Intro: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    const updateThemeLabel = () => {
-      setThemeLabel(getThemeLabel());
-    };
-
-    updateThemeLabel();
-
-    const observer = new MutationObserver(updateThemeLabel);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
   return (
     <div
       id="home"
       className="intro bg-image"
     >
       <div className="intro-hearth">
-        <div className="intro-hearth__art" aria-hidden="true" dangerouslySetInnerHTML={hearth} />
+        <div className="intro-hearth__art" aria-hidden="true" dangerouslySetInnerHTML={scene} />
         <button
           type="button"
           className="intro-hearth__fire"
-          aria-label="Rest at the bonfire"
+          aria-label={words.scene}
           onClick={(event) => {
             const box = event.currentTarget.getBoundingClientRect();
             burst(box.left + box.width / 2, box.top + box.height * 0.6, 60);
-            shout({ text: "Bonfire lit", under: earn("bonfire-home", 100) ? "Welcome. 100 souls for stopping by." : "Rest as long as you like." });
+            shout({ text: words.fire[0], under: earn("bonfire-home", 100) ? words.fire[1] : words.fire[2] });
           }}
         />
       </div>
@@ -339,22 +342,22 @@ const Intro: React.FC = () => {
                 <span ref={typedRef}></span>
               </strong>
             </p>
-            <div className="intro-telemetry intro-stagger-item" aria-label="Live hero telemetry">
+            <div className="intro-telemetry intro-stagger-item" aria-label="About this visit">
               <div className="intro-telemetry__grid">
                 <div className="intro-telemetry__item">
-                  <span className="intro-telemetry__label">Theme</span>
-                  <span className="intro-telemetry__value">{themeLabel}</span>
+                  <span className="intro-telemetry__label">{words.stats[0]}</span>
+                  <span className="intro-telemetry__value">{WORDS[world].worldName}</span>
                 </div>
                 <div className="intro-telemetry__item">
-                  <span className="intro-telemetry__label">Uptime</span>
+                  <span className="intro-telemetry__label">{words.stats[1]}</span>
                   <span className="intro-telemetry__value">{formatUptime(uptimeSeconds)}</span>
                 </div>
                 <div className="intro-telemetry__item">
-                  <span className="intro-telemetry__label">Creator Node</span>
+                  <span className="intro-telemetry__label">{words.stats[2]}</span>
                   <span className="intro-telemetry__value">{telemetrySnapshot.localNode}</span>
                 </div>
                 <div className="intro-telemetry__item">
-                  <span className="intro-telemetry__label">Creator Clock</span>
+                  <span className="intro-telemetry__label">{words.stats[3]}</span>
                   <span className="intro-telemetry__value">{telemetrySnapshot.localTime}</span>
                 </div>
               </div>
@@ -372,11 +375,11 @@ const Intro: React.FC = () => {
                   }}
                 >
                   <div className="intro-command-bar__titlebar">
-                    <span className="intro-command-bar__titlebar-comment">// </span>Go to
+                    {world === "matrix" ? <span className="intro-command-bar__titlebar-comment">// </span> : null}{words.goTo}
                   </div>
                   <div className="intro-command-bar__body">
                   <span className="intro-command-bar__prompt" aria-hidden="true">
-                    &gt;
+                    {world === "souls" ? "†" : ">"}
                   </span>
                   <span className="intro-command-bar__command-line">
                     <span className="intro-command-bar__input-wrap">
@@ -391,15 +394,15 @@ const Intro: React.FC = () => {
                         value={commandValue}
                         size={Math.max(commandValue.length, 1)}
                         onChange={(event) => {
-                          setCommandValue(coerceHeroCommandValue(event.target.value));
+                          setCommandValue(coerceHeroCommandValue(event.target.value, prefix));
                           if (commandError) {
                             setCommandError("");
                           }
-                          scheduleCommandSelectionClamp(commandInputRef.current);
+                          scheduleCommandSelectionClamp(commandInputRef.current, prefix);
                         }}
                         onKeyDown={(event) => {
                           const input = event.currentTarget;
-                          const prefixLength = HERO_COMMAND_PREFIX.length;
+                          const prefixLength = prefix.length;
                           const selectionStart = input.selectionStart ?? prefixLength;
                           const selectionEnd = input.selectionEnd ?? selectionStart;
                           const hasSelection = selectionEnd > selectionStart;
@@ -439,30 +442,30 @@ const Intro: React.FC = () => {
                           }
 
                           event.preventDefault();
-                          setCommandValue(`${HERO_COMMAND_PREFIX}${matchedCommand}`);
+                          setCommandValue(`${prefix}${matchedCommand}`);
                           if (commandError) {
                             setCommandError("");
                           }
-                          scheduleCommandSelectionClamp(commandInputRef.current);
+                          scheduleCommandSelectionClamp(commandInputRef.current, prefix);
                         }}
                         onKeyUp={() => {
-                          scheduleCommandSelectionClamp(commandInputRef.current);
+                          scheduleCommandSelectionClamp(commandInputRef.current, prefix);
                         }}
                         onFocus={() => {
-                          scheduleCommandSelectionClamp(commandInputRef.current);
+                          scheduleCommandSelectionClamp(commandInputRef.current, prefix);
                         }}
                         onClick={() => {
-                          scheduleCommandSelectionClamp(commandInputRef.current);
+                          scheduleCommandSelectionClamp(commandInputRef.current, prefix);
                         }}
                         onMouseUp={() => {
-                          scheduleCommandSelectionClamp(commandInputRef.current);
+                          scheduleCommandSelectionClamp(commandInputRef.current, prefix);
                         }}
                         onSelect={() => {
-                          scheduleCommandSelectionClamp(commandInputRef.current);
+                          scheduleCommandSelectionClamp(commandInputRef.current, prefix);
                         }}
                         autoComplete="off"
                         spellCheck={false}
-                        aria-label="Navigate to profile, experiences, server, mission, or contact"
+                        aria-label="Go to profile, experiences, projects, server, games or contact, or switch to souls or matrix"
                         aria-invalid={Boolean(commandError)}
                         aria-describedby={commandError ? "hero-command-error" : undefined}
                       />
@@ -475,7 +478,7 @@ const Intro: React.FC = () => {
                     <span className="intro-command-bar__cursor" aria-hidden="true"></span>
                   </span>
                   <button type="submit" className="intro-command-bar__hint">
-                    <span className="intro-command-bar__hint-label">Enter</span>
+                    <span className="intro-command-bar__hint-label">{words.go}</span>
                     <span className="intro-command-bar__hint-icon" aria-hidden="true">
                       <AppIcon name="arrow-right" />
                     </span>

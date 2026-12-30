@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
-import { burst, earn, getJourney, shout, type Shout } from "./realm";
+import { burst, currentWorld, earn, getJourney, shout, type Shout } from "./realm";
+import { WORDS, useWords } from "./words";
 
-const BONFIRES: Record<string, string> = { about: "Profile", work: "Experiences", projects: "Projects", homeserver: "The Home Server", emulator: "Mission", contact: "Contact" };
+const PLACES = ["about", "work", "projects", "homeserver", "emulator", "contact"] as const;
+type Place = (typeof PLACES)[number];
 
-/** The parts of the game that lie over the page: big words, the soul counter and the boss bar that empties as you scroll. */
+/** The parts of the game that lie over the page: big words, the counter and the bar that empties as you scroll. */
 const RealmOverlay: React.FC = () => {
+  const words = useWords();
   const [banner, setBanner] = useState<Shout | null>(null);
   const [souls, setSouls] = useState(() => getJourney().souls);
-  const [lit, setLit] = useState({ name: "", on: false });
+  const [lit, setLit] = useState({ place: "about" as Place, on: false });
   const [health, setHealth] = useState(1);
   const [fighting, setFighting] = useState(false);
   const beaten = useRef(false);
@@ -27,18 +30,19 @@ const RealmOverlay: React.FC = () => {
       setHealth(left);
       setFighting(window.scrollY > window.innerHeight * 0.6 && left > 0.004 && !beaten.current);
       // Only after every section has loaded: until then the page is shorter than it will be
-      const all = Object.keys(BONFIRES).every((id) => document.getElementById(id));
+      const all = PLACES.every((id) => document.getElementById(id));
       if (left <= 0.004 && all && !beaten.current) {
         beaten.current = true; setFighting(false);
-        shout({ text: "Page conquered", under: earn("page-conquered", 500) ? "500 souls. You read all of it." : "Again? You must like it here." });
+        const [text, first, again] = WORDS[currentWorld()].game.done;
+        shout({ text, under: earn("page-conquered", 500) ? first : again });
         burst(window.innerWidth / 2, window.innerHeight / 2, 70);
       }
-      Object.entries(BONFIRES).forEach(([id, name]) => {
+      PLACES.forEach((id) => {
         const section = document.getElementById(id);
         if (!section) return;
         const box = section.getBoundingClientRect();
         if (box.top < window.innerHeight * 0.55 && box.bottom > window.innerHeight * 0.3 && earn(`bonfire-${id}`, 100)) {
-          setLit({ name, on: true }); window.clearTimeout(litTimer); litTimer = window.setTimeout(() => setLit({ name, on: false }), 2800);
+          setLit({ place: id, on: true }); window.clearTimeout(litTimer); litTimer = window.setTimeout(() => setLit({ place: id, on: false }), 2800);
         }
       });
     };
@@ -60,12 +64,12 @@ const RealmOverlay: React.FC = () => {
         <b>{banner?.text}</b>
         <span>{banner?.under}</span>
       </div>
-      <div className={`realm-lit${lit.on ? " is-on" : ""}`} aria-hidden="true"><i /> Bonfire lit: {lit.name}</div>
+      <div className={`realm-lit${lit.on ? " is-on" : ""}`} aria-hidden="true"><i /> {words.game.lit} {words.heads[lit.place][0]}</div>
       <div className={`realm-boss${fighting ? " is-on" : ""}`} aria-hidden="true">
-        <span>The Unread Portfolio</span>
+        <span>{words.game.boss}</span>
         <div><i style={{ width: `${health * 100}%` }} /></div>
       </div>
-      {souls > 0 ? <div className="realm-souls" title="Souls you've collected here. Kept only in your browser."><i aria-hidden="true" /><b>{souls.toLocaleString("en")}</b><span className="visually-hidden"> souls collected</span></div> : null}
+      {souls > 0 ? <div className="realm-souls" title={words.game.coinsTitle}><i aria-hidden="true" /><b>{souls.toLocaleString("en")}</b><span className="visually-hidden"> {words.game.coins} collected</span></div> : null}
     </div>
   );
 };

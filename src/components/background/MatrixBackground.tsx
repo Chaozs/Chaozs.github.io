@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef } from "react";
+import { calm } from "../../realm/realm";
 
 const isFirefoxBrowser = () =>
   typeof navigator !== "undefined" && /firefox/i.test(navigator.userAgent) && !/seamonkey/i.test(navigator.userAgent);
@@ -211,6 +212,7 @@ const MatrixBackground: React.FC = () => {
     ctx.globalAlpha = 1;
     ctx.restore();
 
+    if (calm()) return; // one still picture when less motion is asked for
     animationFrameIdRef.current = requestAnimationFrame(animateMatrix);
   }, [getFontSize]);
 
@@ -255,7 +257,7 @@ const MatrixBackground: React.FC = () => {
     const columns = Math.ceil(width / (fontSize * MATRIX_COLUMN_SPACING)) + 1;
     const initialRows = Math.ceil(height / fontSize);
     // Seed each column at a different off-screen row so the first visible frame is already staggered.
-    dropsRef.current = Array.from({ length: columns }, () => -Math.floor(Math.random() * initialRows));
+    dropsRef.current = Array.from({ length: columns }, () => (calm() ? 1 : -1) * Math.floor(Math.random() * initialRows));
     dropSpeedsRef.current = Array.from(
       { length: columns },
       () => MATRIX_BASE_SPEED * MATRIX_SPEED_VARIANTS[Math.floor(Math.random() * MATRIX_SPEED_VARIANTS.length)],

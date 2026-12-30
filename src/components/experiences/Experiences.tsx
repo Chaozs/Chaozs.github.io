@@ -7,7 +7,7 @@ import SectionHeader from "../shared/SectionHeader";
 const Experiences: React.FC = () => {
   return (
     <SectionShell id="work" className="sect-pt4">
-      <SectionHeader command="load experience dossier" />
+      <SectionHeader section="work" />
       <div className="row">
         {workExperiences.map((experience) => (
           <WorkBox

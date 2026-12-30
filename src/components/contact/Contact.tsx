@@ -4,6 +4,7 @@ import SectionShell from "../shared/SectionShell";
 import { ContactInput, ContactTextarea } from "../shared/ContactField";
 import SectionHeader from "../shared/SectionHeader";
 import SurfaceCard from "../shared/SurfaceCard";
+import { useWords, useWorld } from "../../realm/words";
 
 type ContactFormValues = {
   name: string;
@@ -56,6 +57,8 @@ const validateForm = (values: ContactFormValues): ContactFormErrors => {
 };
 
 const Contact: React.FC = () => {
+  const words = useWords().contact;
+  const world = useWorld();
   const [formValues, setFormValues] = useState<ContactFormValues>(initialValues);
   const [formErrors, setFormErrors] = useState<ContactFormErrors>({});
   const [touchedFields, setTouchedFields] = useState<Partial<Record<keyof ContactFormValues, boolean>>>({});
@@ -118,13 +121,13 @@ const Contact: React.FC = () => {
       className="sect-pt4 contact-section"
       containerPadding="35px"
     >
-      <SectionHeader command="open comms relay" />
+      <SectionHeader section="contact" />
       <SurfaceCard className="contact-dossier__card" padding="15px">
             <div className="contact-dossier__body">
               <section className="contact-form-panel">
                 <div className="contact-panel-heading">
-                  <div className="contact-panel-heading__eyebrow">Outbound Transmission</div>
-                  <h5 className="contact-panel-heading__title">Compose Signal</h5>
+                  <div className="contact-panel-heading__eyebrow">{words.eyebrow}</div>
+                  <h5 className="contact-panel-heading__title">{words.title}</h5>
                 </div>
                 <div className="contact-form-shell">
                   <form
@@ -201,10 +204,10 @@ const Contact: React.FC = () => {
                           type="submit"
                           className="contact-submit-button"
                         >
-                          <span className="contact-submit-button__meta">Send</span>
-                          <span className="contact-submit-button__label">Transmit Message</span>
+                          <span className="contact-submit-button__meta">{words.meta}</span>
+                          <span className="contact-submit-button__label">{words.send}</span>
                           <span className="contact-submit-button__icon" aria-hidden="true">
-                            <AppIcon name="paper-plane" />
+                            <AppIcon name={world === "souls" ? "raven" : "paper-plane"} />
                           </span>
                         </button>
                       </div>
@@ -212,11 +215,11 @@ const Contact: React.FC = () => {
                   </form>
                 </div>
               </section>
-              <section className="contact-alt-channel" aria-label="External relays">
+              <section className="contact-alt-channel" aria-label={words.otherTitle}>
                 <div className="contact-panel-heading contact-panel-heading--secondary">
                   <div className="contact-panel-heading__content">
-                    <div className="contact-panel-heading__eyebrow">Alternate Channels</div>
-                    <h5 className="contact-panel-heading__title">External Relays</h5>
+                    <div className="contact-panel-heading__eyebrow">{words.otherEyebrow}</div>
+                    <h5 className="contact-panel-heading__title">{words.otherTitle}</h5>
                   </div>
                   <div className="contact-relay-links">
                     <a
@@ -224,7 +227,7 @@ const Contact: React.FC = () => {
                       href="https://www.linkedin.com/in/thien-trandinh/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Open LinkedIn Channel"
+                      aria-label="Open LinkedIn profile"
                     >
                       <span className="contact-relay-link__label">LinkedIn</span>
                       <span className="contact-relay-link__icon" aria-hidden="true">
@@ -236,7 +239,7 @@ const Contact: React.FC = () => {
                       href="https://github.com/Chaozs"
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Open GitHub Profile"
+                      aria-label="Open GitHub profile"
                     >
                       <span className="contact-relay-link__label">GitHub</span>
                       <span className="contact-relay-link__icon" aria-hidden="true">

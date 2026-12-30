@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import ImageWithSkeleton from "../shared/ImageWithSkeleton";
 import AppIcon from "../shared/AppIcon";
 import SurfaceCard from "../shared/SurfaceCard";
+import { useWords, useWorld } from "../../realm/words";
 
-const DECRYPT_HEADER_TEXT = "Decrypted Notes";
 const SUMMARY_REVEAL_DURATION = 360;
 const HIGHLIGHT_TYPE_INTERVAL = 2;
 
@@ -57,6 +57,8 @@ const WorkBox: React.FC<WorkBoxProps> = ({
   repoUrl,
   demoUrl,
 }) => {
+  const words = useWords().work;
+  const world = useWorld();
   const [showMore, setShowMore] = useState<boolean>(false);
   const [isEmbedActivated, setIsEmbedActivated] = useState<boolean>(false);
   const [showHighlights, setShowHighlights] = useState(false);
@@ -163,7 +165,7 @@ const WorkBox: React.FC<WorkBoxProps> = ({
     }
 
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mediaQuery.matches) {
+    if (mediaQuery.matches || world === "souls") {
       setTypedHighlightsText(highlightTerminalText);
       return;
     }
@@ -190,7 +192,7 @@ const WorkBox: React.FC<WorkBoxProps> = ({
         highlightTypeTimerRef.current = null;
       }
     };
-  }, [highlightTerminalText, showHighlights, useStructuredDetails]);
+  }, [highlightTerminalText, showHighlights, useStructuredDetails, world]);
 
   const handleToggle = (): void => {
     setShowMore((prevState) => {
@@ -232,11 +234,11 @@ const WorkBox: React.FC<WorkBoxProps> = ({
         <SurfaceCard className="work-dossier">
           <div className="work-dossier__header" onClick={handleHeaderClick}>
             <div className="work-dossier__identity">
-              <div className="work-dossier__eyebrow">{eyebrow ?? "Classified Dossier"}</div>
+              <div className="work-dossier__eyebrow">{eyebrow ?? words.eyebrow}</div>
               <h2 className="work-dossier__title">{title}</h2>
               <div className="work-dossier__status-group work-dossier__status-group--inline">
                 <span className={`work-status-chip ${showMore ? "work-status-chip--open" : "work-status-chip--locked"}`}>
-                  {showMore ? "Decrypted" : "Restricted"}
+                  {words.state[showMore ? 1 : 0]}
                 </span>
                 {role && <span className="work-status-chip work-status-chip--role">{role}</span>}
                 {date && <span className="work-date">{date}</span>}
@@ -247,9 +249,9 @@ const WorkBox: React.FC<WorkBoxProps> = ({
               className="work-dossier__toggle"
               onClick={handleToggleClick}
               aria-expanded={showMore}
-              aria-label={showMore ? `Collapse ${title} dossier` : `Expand ${title} dossier`}
+              aria-label={showMore ? `Hide details about ${title}` : `Show details about ${title}`}
             >
-              <span className="work-dossier__toggle-label">{showMore ? "Seal File" : "Open File"}</span>
+              <span className="work-dossier__toggle-label">{showMore ? words.close : words.open}</span>
               <span className={`work-dossier__toggle-icon ${showMore ? "is-open" : ""}`} aria-hidden="true">
                 <AppIcon name="chevron-down" />
               </span>
@@ -281,7 +283,7 @@ const WorkBox: React.FC<WorkBoxProps> = ({
                     </div>
                   )}
                   {!logo && (
-                    <div className={`work-dossier__stamp work-dossier__stamp--sidebar${showMore ? " is-visible" : ""}`}>Access Granted</div>
+                    <div className={`work-dossier__stamp work-dossier__stamp--sidebar${showMore ? " is-visible" : ""}`}><span>{words.stamp}</span></div>
                   )}
                   <div className="work-dossier__sidebar-meta">
                     {date && (
@@ -334,11 +336,11 @@ const WorkBox: React.FC<WorkBoxProps> = ({
                 >
                   <div className="work-dossier__details">
                     {logo && (
-                      <div className={`work-dossier__stamp${showMore ? " is-visible" : ""}`}>Access Granted</div>
+                      <div className={`work-dossier__stamp${showMore ? " is-visible" : ""}`}><span>{words.stamp}</span></div>
                     )}
 
                     <div className="work-decrypt-header work-detail-item" style={getDelayStyle(detailBaseDelay)}>
-                      {DECRYPT_HEADER_TEXT}
+                      {words.notes}
                     </div>
 
                     {useStructuredDetails ? (
@@ -358,9 +360,9 @@ const WorkBox: React.FC<WorkBoxProps> = ({
                           >
                             <div className="work-highlights-terminal__header">
                               <span className="work-highlights-terminal__prompt" aria-hidden="true">
-                                &gt;
+                                {words.mark}
                               </span>
-                              <span className="work-highlights-terminal__title">Highlights.log</span>
+                              <span className="work-highlights-terminal__title">{words.highlights}</span>
                             </div>
                             <div className="work-highlights-terminal__body">
                               <div className="work-highlights-terminal__measure" aria-hidden="true">
@@ -369,7 +371,7 @@ const WorkBox: React.FC<WorkBoxProps> = ({
 
                                   return (
                                     <div key={`measure-${lineIndex}`} className="work-highlights-terminal__line">
-                                      <span className="work-highlights-terminal__index">{lineIndex}</span>
+                                      <span className="work-highlights-terminal__index">{words.number(index + 1)}</span>
                                       <span className="work-highlights-terminal__text">{item}</span>
                                     </div>
                                   );
@@ -392,8 +394,9 @@ const WorkBox: React.FC<WorkBoxProps> = ({
                                       key={`${lineIndex}-${index}`}
                                       className={`work-highlights-terminal__line${isLineVisible ? " is-visible" : ""}`}
                                       aria-hidden={!isLineVisible}
+                                      style={{ "--line": index } as React.CSSProperties}
                                     >
-                                      <span className="work-highlights-terminal__index">{lineIndex}</span>
+                                      <span className="work-highlights-terminal__index">{words.number(index + 1)}</span>
                                       <span className="work-highlights-terminal__text">
                                         {isLineVisible ? lineText : item}
                                         {isTypingActive && isLastVisibleLine ? (
@@ -434,7 +437,7 @@ const WorkBox: React.FC<WorkBoxProps> = ({
 
                     {iframeUrl ? (
                       <div className="work-embed work-detail-item" style={getDelayStyle(embedDelay)}>
-                        <div className="work-embed-label">Field Footage: skillfite.io</div>
+                        <div className="work-embed-label">{words.preview}</div>
                         {isEmbedActivated ? (
                           <iframe
                             src={iframeUrl}
@@ -450,8 +453,8 @@ const WorkBox: React.FC<WorkBoxProps> = ({
                             onClick={handleEmbedLaunch}
                             aria-label={`Load ${title} live demo`}
                           >
-                            <span className="work-embed__launcher-title">Launch Field Footage</span>
-                            <span className="work-embed__launcher-copy">Click to load skillfite.io inside the dossier.</span>
+                            <span className="work-embed__launcher-title">{words.launch}</span>
+                            <span className="work-embed__launcher-copy">{words.launchHint}</span>
                           </button>
                         )}
                       </div>
@@ -463,9 +466,9 @@ const WorkBox: React.FC<WorkBoxProps> = ({
                           type="button"
                           className="work-dossier__toggle work-dossier__toggle--footer"
                           onClick={handleToggleClick}
-                          aria-label={`Collapse ${title} dossier`}
+                          aria-label={`Hide details about ${title}`}
                         >
-                          <span className="work-dossier__toggle-label">Seal File</span>
+                          <span className="work-dossier__toggle-label">{words.close}</span>
                           <span className="work-dossier__toggle-icon is-open" aria-hidden="true">
                             <AppIcon name="chevron-down" />
                           </span>
@@ -492,9 +495,9 @@ const WorkBox: React.FC<WorkBoxProps> = ({
                     type="button"
                     className="work-dossier__toggle work-dossier__toggle--footer"
                     onClick={handleToggleClick}
-                    aria-label={`Collapse ${title} dossier`}
+                    aria-label={`Hide details about ${title}`}
                   >
-                    <span className="work-dossier__toggle-label">Seal File</span>
+                    <span className="work-dossier__toggle-label">{words.close}</span>
                     <span className="work-dossier__toggle-icon is-open" aria-hidden="true">
                       <AppIcon name="chevron-down" />
                     </span>

@@ -1,3 +1,4 @@
+import { useWords } from "../../realm/words";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import EmulatorShell from "../emulator/EmulatorShell";
 import { NES, Controller } from "jsnes";
@@ -48,6 +49,7 @@ type NesEmulatorProps = {
 };
 
 const NesEmulator: React.FC<NesEmulatorProps> = ({ activePresetId }) => {
+  const words = useWords().games;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const nesRef = useRef<InstanceType<typeof NES> | null>(null);
   const rendererRef = useRef<{ ctx: CanvasRenderingContext2D; imageData: ImageData } | null>(null);
@@ -276,13 +278,13 @@ const NesEmulator: React.FC<NesEmulatorProps> = ({ activePresetId }) => {
 
   const statusText = (() => {
     if (status === "loading") {
-      return "Loading mission package...";
+      return words.loading;
     }
     if (status === "error") {
       return errorMessage ?? "Something went wrong.";
     }
     if (!hasClickedStart) {
-      return "Click to deploy";
+      return words.start;
     }
     return "";
   })();
@@ -302,7 +304,7 @@ const NesEmulator: React.FC<NesEmulatorProps> = ({ activePresetId }) => {
       >
         <canvas className="emulator-nes-canvas" ref={canvasRef}></canvas>
       </EmulatorShell>
-      <p className="emulator-hint">Tip: Click the mission window to focus input. Controls live in the top-right overlay.</p>
+      <p className="emulator-hint">{words.tip}</p>
     </>
   );
 };

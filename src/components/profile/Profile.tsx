@@ -24,6 +24,7 @@ import SectionHeader from "../shared/SectionHeader";
 import SectionShell from "../shared/SectionShell";
 import SkillGrid from "../shared/SkillGrid";
 import SurfaceCard from "../shared/SurfaceCard";
+import { useWords, useWorld } from "../../realm/words";
 
 type Skill = { icon: string; alt: string };
 
@@ -66,6 +67,8 @@ const coverImageStyle: React.CSSProperties = {
 const lockForceDisabled = true;
 
 const Profile: React.FC = () => {
+  const words = useWords().profile;
+  const world = useWorld();
   const [accessState, setAccessState] = useState<"sealed" | "unlocking" | "unlocked">(lockForceDisabled ? "unlocked" : "sealed");
   const [expandedHeight, setExpandedHeight] = useState<number>(980);
   const unlockTimerRef = useRef<number | null>(null);
@@ -136,7 +139,7 @@ const Profile: React.FC = () => {
     <SectionShell id="about" className="sect-pt4">
       <div className="row">
         <div className="col-sm-12 profile-section-header">
-          <SectionHeader command="open profile" />
+          <SectionHeader section="about" />
           {accessState === "unlocked" ? (
             <div className="about-dossier__relock-row">
               <button
@@ -146,9 +149,9 @@ const Profile: React.FC = () => {
                   event.stopPropagation();
                   handleRelock();
                 }}
-                aria-label="Seal profile dossier again"
+                aria-label={words.closeLabel}
               >
-                <span className="work-dossier__toggle-label">Seal Profile</span>
+                <span className="work-dossier__toggle-label">{words.close}</span>
                 <span className="work-dossier__toggle-icon is-open" aria-hidden="true">
                   <AppIcon name="chevron-down" />
                 </span>
@@ -170,7 +173,7 @@ const Profile: React.FC = () => {
             <div className="col-md-6 about-top-photo-col about-dossier__panel">
               <div className="about-reveal-item about-reveal-item--name">
                 <div className="profile-nameplate">
-                  <div className="profile-nameplate__eyebrow">Profile Subject</div>
+                  <div className="profile-nameplate__eyebrow">{words.name}</div>
                   <h4 className="profile-nameplate__title">Thien Trandinh</h4>
                 </div>
               </div>
@@ -189,7 +192,7 @@ const Profile: React.FC = () => {
             </div>
             <div className="col-md-6 about-top-skills-col about-dossier__panel">
               <div className="about-reveal-item about-reveal-item--skills">
-                <SkillGrid skills={skills} columns={5} iconSize={70} />
+                <SkillGrid title={words.skills} skills={skills} columns={5} iconSize={70} />
               </div>
               <div className="about-reveal-item about-reveal-item--credentials">
                 {educationContent.map((edu) => (
@@ -281,7 +284,7 @@ const Profile: React.FC = () => {
                     href="https://www.youtube.com/@Chaos4496/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Open YouTube Channel"
+                    aria-label="Open YouTube channel"
                   >
                     <span className="contact-relay-link__label">YouTube</span>
                     <span className="contact-relay-link__icon" aria-hidden="true">
@@ -309,7 +312,7 @@ const Profile: React.FC = () => {
             }}
             role="button"
             tabIndex={accessState === "sealed" ? 0 : -1}
-            aria-label="Unlock profile dossier"
+            aria-label={words.openLabel}
           >
             <div className="about-dossier__lock-core" aria-hidden="true">
               <span className="about-dossier__lock-ring"></span>
@@ -317,29 +320,27 @@ const Profile: React.FC = () => {
               <span className="about-dossier__lock-copy">
                 {accessState !== "unlocking" ? (
                   <span className="about-dossier__lock-glyph" aria-hidden="true">
-                    <AppIcon name="lock" />
+                    <AppIcon name={world === "souls" ? "flame" : "code"} />
                   </span>
                 ) : null}
-                <span className="about-dossier__lock-icon">{accessState === "unlocking" ? "..." : "LOCK"}</span>
+                <span className="about-dossier__lock-icon">{accessState === "unlocking" ? "..." : words.core}</span>
               </span>
             </div>
-            <div className="about-dossier__eyebrow">Classified Profile</div>
+            <div className="about-dossier__eyebrow">{words.eyebrow}</div>
             <h3 className="about-dossier__title">
-              {accessState === "unlocking" ? "Bypassing clearance protocol" : "File locked until authorized"}
+              {words.title[accessState === "unlocking" ? 1 : 0]}
             </h3>
             <div className="about-dossier__chips">
               <span className={`about-dossier__chip ${accessState === "unlocking" ? "about-dossier__chip--active" : "about-dossier__chip--alert"}`}>
-                {accessState === "unlocking" ? "Decrypting" : "Sealed"}
+                {words.chips[accessState === "unlocking" ? 1 : 0]}
               </span>
-              <span className="about-dossier__chip">Profile-THN-01</span>
+              <span className="about-dossier__chip">{words.cls}</span>
             </div>
             <p className="about-dossier__summary">
-              {accessState === "unlocking"
-                ? "Identity fragments, technical capabilities, and personal records are being reconstructed now."
-                : "Contains profile imagery, background summary, technical capabilities, and extracurricular records."}
+              {words.text[accessState === "unlocking" ? 1 : 0]}
             </p>
             {accessState === "sealed" ? (
-              <div className="about-dossier__tap-hint">Click to unlock</div>
+              <div className="about-dossier__tap-hint">{words.hint}</div>
             ) : null}
             <div className="about-dossier__progress" aria-hidden="true">
               <span className="about-dossier__progress-bar"></span>

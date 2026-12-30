@@ -13,7 +13,10 @@ type IconName =
   | "linkedin"
   | "github"
   | "youtube"
-  | "history";
+  | "history"
+  | "flame"
+  | "raven"
+  | "code";
 
 type AppIconProps = {
   name: IconName;
@@ -120,6 +123,25 @@ const AppIcon: React.FC<AppIconProps> = ({ name, className }) => {
         <svg className={`app-icon ${className ?? ""}`.trim()} viewBox="0 0 24 24" aria-hidden="true">
           <circle {...strokeProps} cx="12" cy="12" r="9" />
           <path {...strokeProps} d="M12 7v5l3 2" />
+        </svg>
+      );
+    case "flame":
+      return (
+        <svg className={`app-icon ${className ?? ""}`.trim()} viewBox="0 0 24 24" aria-hidden="true">
+          <path {...strokeProps} d="M12 2.5c1 4 6.500 6 6.500 11.500a6.500 6.500 0 0 1-13 0c0-3 2-4 2.500-7 1.500.8 2 2 2.200 3C11.500 8.500 12.200 5.500 12 2.500Z" />
+          <path {...strokeProps} d="M12 13c1.500 1.500 2.300 2.500 2.300 4a2.300 2.300 0 0 1-4.600 0c0-1.300 1.500-2.300 2.300-4Z" />
+        </svg>
+      );
+    case "raven":
+      return (
+        <svg className={`app-icon ${className ?? ""}`.trim()} viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M2 9.500 6.200 7.200A4 4 0 0 1 13 6.700C15 9 19 9.500 22 8.500c-1 4-4.500 7.500-9 8l-1.500 3.500H9.800l.7-3.700C7.500 15.500 5.700 13 5.800 9.800Z" />
+        </svg>
+      );
+    case "code":
+      return (
+        <svg className={`app-icon ${className ?? ""}`.trim()} viewBox="0 0 24 24" aria-hidden="true">
+          <path {...strokeProps} d="m8 7-5 5 5 5M16 7l5 5-5 5M13.500 4.500l-3 15" />
         </svg>
       );
     default:

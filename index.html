@@ -39,6 +39,11 @@
         let storedTheme = null;
         try { storedTheme = localStorage.getItem("theme-v3"); } catch { /* private mode */ }
         const theme = ["ember", "dark", "light"].includes(storedTheme) ? storedTheme : "ember";
+        let world = null;
+        try { world = localStorage.getItem("world"); } catch { /* private mode */ }
+        if (theme === "ember") world = "souls";
+        if (theme === "dark") world = "matrix";
+        document.documentElement.setAttribute("data-world", world === "matrix" ? "matrix" : "souls");
         document.documentElement.setAttribute("data-theme", theme);
       })();
     </script>

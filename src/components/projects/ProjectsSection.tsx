@@ -8,7 +8,7 @@ import { personalProjects } from "../../content";
 
 const ProjectsSection: React.FC = () => (
   <SectionShell id="projects" className="sect-pt4">
-    <SectionHeader command="load project files" />
+    <SectionHeader section="projects" />
     <div className="row">
       {personalProjects.map((project) => (
         <WorkBox key={project.title} {...project} />

@@ -14,7 +14,7 @@ type SkillGridProps = {
   iconSize?: number;
 };
 
-const SkillGrid: React.FC<SkillGridProps> = ({ skills, title = "Skills:", columns = 3, iconSize = 110 }) => (
+const SkillGrid: React.FC<SkillGridProps> = ({ skills, title = "Skills", columns = 3, iconSize = 110 }) => (
   <SurfaceCard className="skill-mf about-skills-card" padding="15px">
     <div className="skill-category">
       <h3 className="title-s skill-category__title">

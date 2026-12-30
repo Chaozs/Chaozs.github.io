@@ -6,6 +6,7 @@ import SectionHeader from "../shared/SectionHeader";
 import SectionShell from "../shared/SectionShell";
 import SurfaceCard from "../shared/SurfaceCard";
 import AppIcon from "../shared/AppIcon";
+import { useWords } from "../../realm/words";
 
 type CombinedGameId = GameId | "final-fantasy" | "dragon-quest";
 
@@ -28,12 +29,13 @@ const isDosGame = (gameId: CombinedGameId): gameId is GameId =>
 
 const EmulatorSection: React.FC = () => {
   const [activeGame, setActiveGame] = useState<CombinedGameId>("doom");
+  const words = useWords().games;
 
   return (
     <SectionShell id="emulator" className="sect-pt4">
-      <SectionHeader command="initialize mission select" />
+      <SectionHeader section="emulator" />
       <SurfaceCard padding="16px">
-        <div className="emulator-roster-label">Mission Roster</div>
+        <div className="emulator-roster-label">{words.pick}</div>
         <div className="emulator-game-toggle">
           {GAME_OPTIONS.map((game) => (
             <button
