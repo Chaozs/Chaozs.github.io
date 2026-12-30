@@ -5,7 +5,7 @@ export const THEME_NAMES: Record<Theme, string> = { ember: "Ember", dark: "Termi
 const THEME_KEY = "theme-v3";
 
 /** Fill this in to add a "play it on the server itself" link. It shows the server's public address to every visitor. */
-export const SERVER_GAME_URL = "";
+export const SERVER_GAME_URL = "https://play.tail68ff80.ts.net";
 
 export const currentTheme = (): Theme => {
   const now = document.documentElement.getAttribute("data-theme") as Theme | null;
