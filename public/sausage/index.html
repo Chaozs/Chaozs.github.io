@@ -22,7 +22,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 header{position:fixed;inset:0 0 auto;padding:14px 16px;display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:start;pointer-events:none}
 header button{pointer-events:auto}
 header p{margin:0;color:#fff;font-weight:700;text-shadow:0 1px 0 rgba(20,8,20,.5),0 0 8px rgba(20,8,20,.35);align-self:center}
-header span[id]{white-space:nowrap}header p span{display:inline-block;margin-right:10px}
+@media(max-width:359px){header{padding:12px 10px}header .chip{padding:0 9px;font-size:14px}header p{font-size:14px}}header span[id]{white-space:nowrap}header p span{display:inline-block;margin-right:10px}
 h1{grid-column:1/-1;margin:6px 0 0;font:400 clamp(24px,7.2vw,48px)/1.05 var(--serif);color:#fff1d8;text-shadow:0 0 28px #f2822e88,0 3px 10px #000;text-wrap:balance}
 body:not(.tall) h1{font-size:clamp(24px,6vh,48px)}
 #panel{position:fixed;inset:auto 0 0;height:calc(var(--counter) - 10px);display:flex;align-items:center;justify-content:center;gap:16px;pointer-events:none}
@@ -34,7 +34,7 @@ body:not(.tall) #flip{width:220px;height:calc(var(--counter)*.62);font-size:26px
 body:not(.tall) #flip.down{transform:translateY(6px);box-shadow:0 2px 0 var(--red2)}
 #hint{margin:0;color:#fff;font-weight:700;text-align:center;transition:opacity .3s}
 #hint.gone{opacity:0}
-.tall #panel{flex-direction:column;gap:8px;padding-bottom:22px}.tall #hint{font-size:15px}
+.tall #panel{flex-direction:column;gap:8px;padding-bottom:22px}.tall #hint{font-size:15px;max-width:calc(100vw - 32px);text-wrap:balance}
 #skip{position:fixed;right:16px;bottom:calc(var(--counter) + 14px)}
 .sheet{position:fixed;background:var(--paper);border:1px solid #8b6a43;box-shadow:0 0 70px #000;border-radius:6px;padding:20px}
 .sheet h2{margin:0 0 4px;font:400 26px/1.1 var(--serif)}

@@ -125,3 +125,30 @@ html[data-world="souls"] :is(.system-status__track, .intro-command-bar__command-
 html[data-world="souls"] .intro .intro-title { font-family: var(--font-serif); font-weight: 400; letter-spacing: 0.01em; }
 html[data-theme="light"] :is(.ember-canvas, .ember-hall) { display: none; }
 @media (prefers-reduced-motion: reduce) { .app-content *, .app-content *::before, .app-content *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }
+
+/* ---- every screen size: words you can read, buttons you can hit, nothing cut off */
+.skill-grid { grid-template-columns: repeat(var(--skill-cols, 3), minmax(0, 1fr)); }
+.system-status__track .system-status__label, .nav-resume-button__eyebrow, .contact-submit-button__meta, .profile-cred-card__link { font-size: max(0.72rem, 11.5px); }
+.profile-cred-card__link { white-space: nowrap; }
+.work-box.is-collapsed .work-dossier__header { margin-bottom: 0; padding-bottom: 0; border-bottom-color: transparent; }
+.work-box.is-collapsed .work-dossier__body { row-gap: 0; }
+@media (min-width: 1501px) { .system-status__track .system-status__index { display: none; } .system-status__track .system-status__item { justify-content: center; } }
+/* a tablet, or a phone on its side: the resume button keeps its icon and gives the menu its room */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .navbar-shell .nav-resume-button__content { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .system-status__track .system-status__label { font-size: 0.72rem !important; letter-spacing: -0.02em !important; }
+  html[data-world="souls"] .system-status__track .system-status__label { font-size: 0.86rem !important; letter-spacing: 0 !important; }
+}
+@media (max-width: 767.98px) {
+  .about-top-skills-col .skill-grid { --skill-cols: 5 !important; --skill-icon-size: 46px !important; gap: 12px 8px; }
+  .navbar-status-slot.is-mobile-open .system-status__item { min-height: 44px; }
+  .navbar-status-slot.is-mobile-open .system-status__track .system-status__label { font-size: 0.86rem; }
+  html[data-world="souls"] .navbar-status-slot.is-mobile-open .system-status__track .system-status__label { font-size: 1.05rem; }
+  .navbar-status-slot.is-mobile-open .system-status__index { width: 1.9rem; font-size: 0.75rem; }
+  .profile-cred-card__link { min-height: 32px; }
+  .realm-link { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (min-width: 768px) and (max-width: 830px) {
+  .system-status__track .system-status__label { font-size: 0.66rem !important; letter-spacing: -0.04em !important; }
+  html[data-world="souls"] .system-status__track .system-status__label { font-size: 0.78rem !important; }
+}
