@@ -133,7 +133,7 @@ export const workExperiences: WorkExperience[] = [
     date: "April 2025 - Present",
     role: "Full Stack Developer",
     categories: "Software Consultant",
-    skills: "C#, TypesScript",
+    skills: "C#, TypeScript",
     details: ["TBD"],
   },
   {
