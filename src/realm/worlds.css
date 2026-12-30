@@ -134,7 +134,7 @@ html[data-theme="light"] :is(.ember-canvas, .ember-hall) { display: none; }
 .work-box.is-collapsed .work-dossier__body { row-gap: 0; }
 @media (min-width: 1501px) { .system-status__track .system-status__index { display: none; } .system-status__track .system-status__item { justify-content: center; } }
 /* a tablet, or a phone on its side: the resume button keeps its icon and gives the menu its room */
-@media (min-width: 768px) and (max-width: 1100px) {
+@media (min-width: 768px) and (max-width: 1299.98px) {
   .navbar-shell .nav-resume-button__content { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .system-status__track .system-status__label { font-size: 0.72rem !important; letter-spacing: -0.02em !important; }
   html[data-world="souls"] .system-status__track .system-status__label { font-size: 0.86rem !important; letter-spacing: 0 !important; }
@@ -152,3 +152,9 @@ html[data-theme="light"] :is(.ember-canvas, .ember-hall) { display: none; }
   .system-status__track .system-status__label { font-size: 0.66rem !important; letter-spacing: -0.04em !important; }
   html[data-world="souls"] .system-status__track .system-status__label { font-size: 0.78rem !important; }
 }
+/* a narrow column beside the portrait: logos shrink to their own cell instead of overlapping */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .about-top-skills-col .skill-grid { --skill-icon-size: clamp(38px, 5.2vw, 60px) !important; gap: 12px 8px; }
+}
+/* the progress bar stops short of the counter beside it */
+@media (min-width: 768px) { .realm-boss { width: min(620px, calc(100vw - 18rem)); } }
