@@ -1,28 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SectionShell from "../components/shared/SectionShell";
 import SectionHeader from "../components/shared/SectionHeader";
 import KEEPERS from "./keepers";
 import "./keepers.css";
-import { SERVER_GAME_URL, burst, calm, earn, shout } from "./realm";
+import "./hall.css";
+import HallWalk from "./HallWalk";
+import Trials from "./Trials";
+import { FIGURES, KEEPERS_SHOWN } from "./hall";
+import { SERVER_GAME_URL, answerCall, burst, calm, earn, getJourney, shout } from "./realm";
 import { useWords, useWorld } from "./words";
-
-type Keeper = { id: string; name: string; souls: string; matrix: string; what: string };
-
-// What each part does, in general words only: no addresses, names of machines or versions. "what" is plain fact and the same in both worlds
-const KEEPERS_SHOWN: Keeper[] = [
-  { id: "sausage", name: "Sausage game", souls: "Hungry. Always hungry. Flip me another.", matrix: "while (hungry) flip(sausage);", what: "A one-button physics game with 15 levels: soft-body simulation, hand-drawn canvas art and no game engine." },
-  { id: "vacation", name: "Vacation planner", souls: "Climb up, there's room in the town. Where are we walking?", matrix: "Route found. Speed: tortoise.", what: "An AI agent that plans trips, keeps the documents and suggests edits. Nothing changes until a person approves it." },
-  { id: "house", name: "Household helper", souls: "I stood up once to look for a leak. I never sat down again.", matrix: "house.walk() returned true. Unexpected.", what: "An AI agent for upkeep and household notes, with a monthly spending limit it can't raise." },
-  { id: "invest", name: "Investment reports", souls: "We see every price at once. We touch none of them.", matrix: "Eyes: many. Write access: none.", what: "An AI agent that writes reports from market data. By design, it has no way to trade." },
-  { id: "status", name: "Server status", souls: "Hush. I am listening to its heart.", matrix: "Pulse steady. Listening on every channel.", what: "Explains the server's health in plain language, and can only look. Checks run every 15 minutes." },
-  { id: "pc", name: "PC doctor", souls: "Put the broken thing on my back. Mind the hammer.", matrix: "Shell: hardened. Hammer: loaded.", what: "An AI agent that helps find out what's wrong with a computer, one step at a time." },
-  { id: "storage", name: "Private storage", souls: "The water took the archive. I had arms enough to save it.", matrix: "Eight arms, eight open files.", what: "Self-hosted files on any device, behind the same single sign-on as everything else." },
-  { id: "pihole", name: "Ad blocker", souls: "I was only a gate. Then the adverts came, and I grew teeth.", matrix: "Request for an advert received. Eaten.", what: "Network-wide blocking, so every device in the house gets it without installing anything." },
-  { id: "kuma", name: "Watchtower", souls: "Seven eyes. One is always open.", matrix: "sleep() is not defined.", what: "Checks every service around the clock and raises the alarm when one stops answering." },
-  { id: "auth", name: "Single sign-on", souls: "The lock is in my hood. The key is on my tail. Ask nicely.", matrix: "One key, many doors. Hissss.", what: "One login for the household's apps, instead of a password for each." },
-  { id: "games", name: "Game servers", souls: "Every sword in this heap was someone's last try.", matrix: "Players may join. The wyrm is already in the lobby.", what: "Hosts worlds for friends, each one in its own container." },
-  { id: "proxmox", name: "The machine itself", souls: "Each finger bears a tower. I have not dropped one yet.", matrix: "One hand, many machines.", what: "One rack server split into virtual machines. Each app is released on its own, tried on a development machine first, and can be undone with one command." },
-];
 
 const Portrait: React.FC<{ id: string; mood: string }> = ({ id, mood }) => {
   const holder = useRef<HTMLSpanElement | null>(null);
@@ -71,14 +57,31 @@ const HomeServerSection: React.FC = () => {
     return () => { cancelAnimationFrame(frame); box.removeEventListener("pointermove", onMove); };
   }, []);
 
-  const choose = (index: number, event: React.MouseEvent) => {
+  const [met, setMet] = useState(() => getJourney().done);
+  useEffect(() => {
+    const update = () => setMet(getJourney().done);
+    window.addEventListener("realm-journey", update);
+    return () => window.removeEventListener("realm-journey", update);
+  }, []);
+
+  const choose = useCallback((index: number, x: number, y: number) => {
     setChosen(index);
-    burst(event.clientX, event.clientY, 18);
+    setPlaying(false);
+    burst(x, y, 18);
     earn(`met-${KEEPERS_SHOWN[index].id}`, 50);
-    if (KEEPERS_SHOWN.every(({ id }) => id === "sausage" || id === KEEPERS_SHOWN[index].id || localStorage.getItem("realm-journey")?.includes(`met-${id}`)) && earn("met-everyone", 300)) {
-      shout({ text: words.all[0], under: words.all[1] });
-    }
-  };
+    if (KEEPERS_SHOWN.every(({ id }) => getJourney().done.includes(`met-${id}`)) && earn("met-everyone", 300)) shout({ text: words.all[0], under: words.all[1] });
+  }, [words]);
+
+  // A name typed in the opening brings its creature forward
+  useEffect(() => {
+    const answer = () => {
+      const id = answerCall(), index = KEEPERS_SHOWN.findIndex((item) => item.id === id);
+      if (index >= 0) choose(index, window.innerWidth / 2, window.innerHeight / 2);
+    };
+    answer();
+    window.addEventListener("realm-call", answer);
+    return () => window.removeEventListener("realm-call", answer);
+  }, [choose]);
 
   return (
     <SectionShell id="homeserver" className="sect-pt4">
@@ -87,6 +90,10 @@ const HomeServerSection: React.FC = () => {
         <p className="realm-lead">
           {words.lead}
         </p>
+        <ul className="realm-figures">
+          {FIGURES.map(([figure, text]) => <li key={text}><b>{figure}</b><span>{text}</span></li>)}
+        </ul>
+        <HallWalk chosen={chosen} met={met} onChoose={choose} />
         <div className="realm-stage" style={{ "--c": look.glow } as React.CSSProperties}>
           <div className="realm-stage__art"><Portrait key={keeper.id} id={keeper.id} mood="working" /></div>
           <div className="realm-stage__text">
@@ -94,6 +101,7 @@ const HomeServerSection: React.FC = () => {
             <h3>{keeper.name}</h3>
             <p className="realm-stage__said" aria-label={line}><span aria-hidden="true">{said}</span></p>
             <p className="realm-stage__what">{keeper.what}</p>
+            {keeper.unfinished ? <p className="realm-stage__unfinished"><b>{words.unfinished}</b> {keeper.unfinished}</p> : null}
             {keeper.id === "sausage" ? (
               <p className="realm-stage__doors">
                 <button type="button" className="realm-button" onClick={() => { setPlaying((now) => !now); earn("played-sausage", 150); }}>{words.play[playing ? 1 : 0]}</button>
@@ -104,14 +112,7 @@ const HomeServerSection: React.FC = () => {
           </div>
         </div>
         {playing && keeper.id === "sausage" ? <iframe className="realm-game" src="/sausage/index.html" title="Wurst Case Scenario, a sausage-flipping game" /> : null}
-        <div className="realm-row" role="group" aria-label={words.group}>
-          {KEEPERS_SHOWN.map((item, index) => (
-            <button key={item.id} type="button" className="realm-pick" aria-pressed={index === chosen} onClick={(event) => choose(index, event)}>
-              <Portrait id={item.id} mood={index === chosen ? "ready" : "idle"} />
-              <span>{item.name}</span>
-            </button>
-          ))}
-        </div>
+        <Trials />
       </div>
     </SectionShell>
   );

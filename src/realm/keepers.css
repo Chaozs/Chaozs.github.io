@@ -13,6 +13,8 @@
 .keeper .smoke{animation:k-smoke 3s ease-out infinite paused}.keeper .bubbles{animation:k-rise 1.4s ease-out infinite paused}.keeper .sparks{transform-origin:154px 128px;animation:k-spark 1.15s ease-out infinite paused}.keeper .road{animation:k-road 6s linear infinite paused}.keeper .pulse{stroke-dasharray:60 260;animation:k-road 2.4s linear infinite paused}
 .keeper .hot{animation:k-hot 1.15s infinite alternate}
 .keeper[data-mood=working] .job,.keeper.wake .job{animation-play-state:running}.keeper.wake .fog,.keeper[data-mood=working] .fog{opacity:1}
+/* the moth fans its wings and turns a page */
+[data-keeper=paperless] .folio{transform-origin:144px 168px;animation:k-wing 3.8s ease-in-out infinite alternate}[data-keeper=paperless] .leaf{transform-origin:150px 280px;animation:k-page 2.6s ease-in-out infinite paused}
 /* the tortoise walks, its town sways, its lamp swings */
 [data-keeper=vacation] .town{transform-origin:170px 190px;animation:k-sway 2.6s ease-in-out infinite alternate paused}[data-keeper=vacation] .lure{transform-origin:64px 178px;animation:k-swing 2.8s ease-in-out infinite alternate}
 /* the house bounces on its legs and sweeps */

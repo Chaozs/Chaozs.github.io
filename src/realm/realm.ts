@@ -48,3 +48,8 @@ export const earn = (deed: string, souls: number): boolean => {
 };
 export const shout = (detail: Shout) => tell("realm-shout", detail);
 export const burst = (x: number, y: number, count = 30) => tell("realm-burst", { x, y, count });
+
+/** Someone typed a creature's name. The hall may not be on the page yet, so the last call waits until it is. */
+let called: string | null = null;
+export const callKeeper = (id: string) => { called = id; tell("realm-call", id); };
+export const answerCall = () => { const id = called; called = null; return id; };

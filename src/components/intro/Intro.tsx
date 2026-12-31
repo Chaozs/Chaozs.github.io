@@ -3,14 +3,17 @@ import Typed from "typed.js";
 import AppIcon from "../shared/AppIcon";
 import hearthArt from "../../realm/hearth";
 import corridorArt from "../../realm/corridor";
-import { WORLDS, burst, currentTheme, earn, enterWorld, shout, toggleDaylight, type World } from "../../realm/realm";
+import { KEEPERS_SHOWN } from "../../realm/hall";
+import { WORLDS, burst, callKeeper, currentTheme, earn, enterWorld, shout, toggleDaylight, type World } from "../../realm/realm";
 import { WORDS, useWords, useWorld } from "../../realm/words";
 
 const FINAL_NAME = "Thien Trandinh";
 const CREATOR_TIME_ZONE = "America/Toronto";
 const CREATOR_NODE = "Toronto";
-const HERO_COMMANDS = ["profile", "experiences", "projects", "server", "games", "contact", "souls", "matrix", "daylight"] as const;
-type HeroCommand = (typeof HERO_COMMANDS)[number];
+const HERO_COMMANDS = ["profile", "experiences", "projects", "server", "games", "contact", "souls", "matrix", "daylight"];
+type HeroCommand = string;
+/** Everyone in the server's hall can be called by name */
+const KEEPER_CALLS = KEEPERS_SHOWN.map(({ call }) => call);
 /** Any of these may be typed in either world */
 const ANY_PREFIX = /^(?:(?:cd|travel|go|to)\s+)+/;
 
@@ -102,7 +105,7 @@ const getCommandMatch = (input: string): HeroCommand | null => {
     return null;
   }
 
-  return HERO_COMMANDS.find((command) => command.startsWith(normalizedInput)) ?? null;
+  return HERO_COMMANDS.concat(KEEPER_CALLS).find((command) => command.startsWith(normalizedInput)) ?? null;
 };
 
 const getCommandSuggestion = (input: string): string => {
@@ -248,6 +251,13 @@ const Intro: React.FC = () => {
     if (normalizedCommand === "daylight") {
       setCommandError("");
       toggleDaylight();
+      return;
+    }
+    const keeper = KEEPERS_SHOWN.find(({ call }) => call === normalizedCommand);
+    if (keeper) {
+      setCommandError("");
+      callKeeper(keeper.id);
+      navigateToSection("homeserver");
       return;
     }
     const targetId = heroTargetMap[normalizedCommand];
@@ -465,7 +475,7 @@ const Intro: React.FC = () => {
                         }}
                         autoComplete="off"
                         spellCheck={false}
-                        aria-label="Go to profile, experiences, projects, server, games or contact, or switch to souls or matrix"
+                        aria-label="Go to profile, experiences, projects, server, games or contact, switch to souls or matrix, or name something on the server, like backups"
                         aria-invalid={Boolean(commandError)}
                         aria-describedby={commandError ? "hero-command-error" : undefined}
                       />

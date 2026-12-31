@@ -21,7 +21,7 @@ const souls = {
   nav: { source: "Source code", resume: "Scroll", versions: "Versions", past: "Past lives of this site", menu: "Open the map", close: "Close the map" },
   hero: {
     stats: ["World", "Time rested", "Home", "Hour there"], glyphs: "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ",
-    prefix: "travel ", goTo: "Where will you travel?", go: "Go", lost: "No road leads there. Try profile, experiences, projects, server, games or contact.",
+    prefix: "travel ", goTo: "Where will you travel?", go: "Go", lost: "No road leads there. Try profile, experiences, projects, server, games or contact, or something on the server, like backups.",
     scene: "Rest at the bonfire", fire: ["Bonfire lit", "Welcome. 100 souls for stopping by.", "Rest as long as you like."],
     secret: ["Rested", "A hidden path. 200 souls.", "The fire knows you."], fall: ["You died", "That road leads nowhere. Try one of the names below."],
   },
@@ -36,7 +36,11 @@ const souls = {
   },
   games: { pick: "Choose a world", phone: "These worlds need a keyboard. Visit them from a computer.", start: "Touch the fog to enter", loading: "Gathering the fog...", entering: (n: string) => `Entering ${n}...`, lead: (n: string) => `Yes, this site can run ${n}.`, begin: "to begin.", tip: "Tip: click the game first, so it hears your keys. Controls are in its top-right corner." },
   contact: { eyebrow: "By raven", title: "Write to me", meta: "Send", send: "Release the raven", otherEyebrow: "Other roads", otherTitle: "Find me elsewhere" },
-  server: { lead: "I run a server at home: AI agents, storage, game worlds and the tools that keep them safe. A creature guards each part. Choose one to hear what it does.", play: ["Feed the cauldron", "Leave the kitchen"], full: "Open it full size", own: "Play it on the server itself", sealed: "This gate is sealed. Only the household may enter.", group: "Creatures of the home server", all: ["The hall knows you", "You spoke to every creature. 300 souls."] },
+  server: { lead: "I run a server at home: AI agents, storage, game worlds and the tools that keep them safe. A creature guards each part. Walk the hall and choose one to hear what it does.", play: ["Feed the cauldron", "Leave the kitchen"], full: "Open it full size", own: "Play it on the server itself", sealed: "This gate is sealed. Only the household may enter.", group: "Creatures of the home server", unfinished: "Still being forged", back: "Walk back", next: "Walk on",
+    met: (n: number, all: number) => (n === all ? "You have met every creature" : `You have met ${n} of ${all} creatures`),
+    wings: { everyday: "Everyday", agents: "The agents", guards: "The guards", deep: "The deep" },
+    trials: { title: "Trials", lead: "Try to break it. These are simulations of how the real server behaves, and nothing you do here reaches it.", names: { disk: "Break a disk", release: "Ship a release", agent: "Tempt an agent" } },
+    all: ["The hall knows you", "You spoke to every creature. 300 souls."] },
   game: { lit: "Bonfire lit:", boss: "The Unread Portfolio", coins: "souls", coinsTitle: "Souls you've collected here. Kept only in your browser.", done: ["Page conquered", "500 souls. You read all of it.", "Again? You must like it here."], arrive: ["The fire is lit", "World: Souls"] },
 };
 
@@ -55,7 +59,7 @@ const matrix: typeof souls = {
   nav: { source: "Source code", resume: "PDF", versions: "Versions", past: "Earlier builds", menu: "Open the menu", close: "Close the menu" },
   hero: {
     stats: ["World", "Uptime", "Host", "Local time"], glyphs: "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾﾀﾁﾂﾃﾄﾅﾆﾇﾈﾊﾋﾌﾍﾎ0123456789",
-    prefix: "cd ", goTo: "Go to", go: "Enter", lost: "Not found. Try profile, experiences, projects, server, games or contact.",
+    prefix: "cd ", goTo: "Go to", go: "Enter", lost: "Not found. Try profile, experiences, projects, server, games or contact, or something on the server, like backups.",
     scene: "Restart the simulation", fire: ["Simulation restarted", "Welcome. 100 bits for stopping by.", "Everything looks the same. Mostly."],
     secret: ["Rebooted", "A hidden command. 200 bits.", "Nothing was lost."], fall: ["Stack overflow", "Three wrong paths. Try one of the names below."],
   },
@@ -70,7 +74,11 @@ const matrix: typeof souls = {
   },
   games: { pick: "Installed programs", phone: "These programs need a keyboard. Run them on a computer.", start: "Click to run", loading: "Starting the emulator...", entering: (n) => `Running ${n}...`, lead: (n) => `Yes, this site can run ${n}.`, begin: "to begin.", tip: "Tip: click the game first, so it hears your keys. Controls are in its top-right corner." },
   contact: { eyebrow: "new Message()", title: "Write to me", meta: "Send", send: "Send message", otherEyebrow: "Links", otherTitle: "Find me elsewhere" },
-  server: { lead: "I run a server at home: AI agents, storage, game worlds and the tools that keep them safe. Each part is drawn as a creature. Select a process to see what it does.", play: ["Run it here", "Stop"], full: "Open it full size", own: "Play it on the server itself", sealed: "Port closed. This one only answers inside the house.", group: "Parts of the home server", all: ["All processes found", "You inspected every one. 300 bits."] },
+  server: { lead: "I run a server at home: AI agents, storage, game worlds and the tools that keep them safe. Each part is drawn as a creature. Walk the corridor and select a process to see what it does.", play: ["Run it here", "Stop"], full: "Open it full size", own: "Play it on the server itself", sealed: "Port closed. This one only answers inside the house.", group: "Parts of the home server", unfinished: "Still compiling", back: "Previous", next: "Next",
+    met: (n, all) => `${n} of ${all} processes inspected`,
+    wings: { everyday: "/everyday", agents: "/agents", guards: "/guards", deep: "/kernel" },
+    trials: { title: "npm run chaos", lead: "Try to break it. These are simulations of how the real server behaves, and nothing you do here reaches it.", names: { disk: "Break a disk", release: "Ship a release", agent: "Tempt an agent" } },
+    all: ["All processes found", "You inspected every one. 300 bits."] },
   game: { lit: "Loaded:", boss: "Portfolio left to decode", coins: "bits", coinsTitle: "Bits you've collected here. Kept only in your browser.", done: ["Portfolio decoded", "500 bits. You read all of it.", "Decoded twice. Thorough."], arrive: ["Code resolved", "World: Matrix"] },
 };
 

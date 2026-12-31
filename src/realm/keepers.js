@@ -72,6 +72,30 @@ const KEEPERS = (() => {
 
   // ---- who is who: [colour of the fog and eyes, title, place, its colours, picture(q) => [behind, front]]
   const CAST = {
+    // a moth with parchment wings, reading by the light of its own seal
+    paperless: ["#ffe1a0", "The Vellum Moth", "Hall of Written Things", { lit: "#997c64", mid: "#39262c", under: "#fff0bb", under2: "#b88347", trim: "#da994e" }, q => [
+      both(() => times(6, i => dot(66 + chance(i) * 54, 80 + chance(i + 2) * 180, 2, q.glow, 'class="orb"'))) +
+        box(48, 314, 204, 18, q.mid) + line("M50 316H250M66 326H234", q.trim, 2),
+      both(() => g("folio live",
+        p("M148 163C110 109 62 81 11 75Q4 176 74 194Q23 228 59 273Q97 260 132 215Z", q.hide, `stroke="${q.dark}" stroke-width="4"`),
+        p("M133 163Q88 114 23 92Q35 173 108 182L126 188Z", q.belly),
+        p("M117 191Q51 208 63 259Q108 239 117 191", q.belly),
+        line("M20 84Q82 96 136 156M19 101Q25 168 86 185M55 258Q44 212 106 193", q.trim, 2),
+        times(4, i => line(`M${38 + i * 5} ${113 + i * 10}q24 7 ${38 + i * 6} ${17 + i}`, q.mid, 2.1)),
+        dot(85, 223, 14, q.k("#822f25")), ring(85, 223, 10, q.trim, 1.4), line("M79 223h12M85 217v12", q.glow, 2))) +
+      oval(150, 200, 32, 68, q.hide) + times(4, i => line(`M124 ${179 + i * 15}q26 20 52 0`, q.trim, 3)) +
+      g("look", both(() => line("M141 120Q128 63 86 38", q.trim, 3) + times(8, i => line(`M${94 + 5 * i} ${44 + 4 * i + i * i / 3}l-4-14`, q.edge, 1.8))) +
+        p("M108 123Q150 75 192 123L186 154L150 181L114 154Z", q.hide, `stroke="${q.dark}" stroke-width="3"`) +
+        both(() => dot(130, 137, 17, q.void) + ring(130, 137, 17, q.trim, 2)) + line("M147 135H153", q.trim, 3) +
+        eyes(q, [130, 137, 8, 1], [170, 137, 8, 1]) + p("M143 154H157L150 165Z", q.trim)) +
+      both(() => limb(q, [[130, 186], [105, 229], [117, 265]], [9, 6, 4], q.steel) +
+        p("M150 272Q102 244 42 259L60 316Q112 310 150 332Z", q.k("#802b22"), `stroke="${q.dark}" stroke-width="3"`) +
+        p("M150 272Q103 242 46 254L66 305Q114 300 150 323Z", q.belly) +
+        times(4, i => line(`M${67 + 3 * i} ${264 + 10 * i}q32-3 ${66 - 3 * i} 12`, q.mid, 2))) +
+      g("leaf job", p("M150 272Q108 233 56 239L78 294Q121 296 150 323Z", q.belly, `stroke="${q.trim}" stroke-width="1.5"`),
+        times(5, i => line(`M${76 + 4 * i} ${249 + 9 * i}q28 2 ${57 - 4 * i} 20`, q.mid, 2))) +
+      q.fire(150, 290, 58) + dot(150, 292, 13, q.k("#8d261f")) + ring(150, 292, 11, q.trim, 2) +
+      p("M150 283L153 290L159 292L153 295L150 301L147 295L141 292L147 290Z", q.glow)]],
     // a tortoise older than the roads, with a crooked town on its back
     vacation: ["#ffb877", "The Roadback Tortoise", "Tower of Far Roads", { lit: "#8c8f52", mid: "#383a24", under: "#a8925e", under2: "#3d3220" }, q => [
       p("M34 262L84 190L112 226L150 160L196 230L222 202L266 250V334H34Z", "#16110f", 'opacity=".75"') + line("M52 330C100 300 90 280 130 268S196 226 160 176", q.glow, 2.5, 'stroke-dasharray="7 8" class="road job"'),
@@ -265,6 +289,39 @@ const KEEPERS = (() => {
       limb(q, [[148, 150], [108, 158], [74, 138], [92, 118]], [15, 18, 13, 4]) + spikes([[110, 168], [84, 156], [68, 138]], 9, 9, q.k("#d8cbab"), -1) +
       g("bow job", limb(q, [[156, 152], [204, 170], [218, 130], [180, 162]], [16, 19, 13, 5]) + spikes([[200, 180], [222, 164], [226, 132]], 10, 9, q.k("#d8cbab"), 1) + line("M224 142L64 216", q.k("#5a3018"), 3.5) + line("M222 148L68 219", q.shine, 1)) +
       g("look", line("M138 66Q112 30 70 34M162 66Q188 24 236 24", q.dark, 5) + line("M138 66Q112 30 70 34M162 66Q188 24 236 24", q.lit, 2.4) + dot(70, 34, 4, q.trim) + dot(236, 24, 4, q.trim) + p("M94 70Q104 52 128 58Q150 50 172 58Q196 52 206 70Q202 86 180 92L156 120Q150 126 144 120L120 92Q98 86 94 70Z", q.hide, `stroke="${q.dark}" stroke-width="2.5"`) + line("M97 70Q106 56 128 61Q140 57 150 56", q.edge, 2, 'opacity=".9"') + `<g transform="rotate(-16 112 72)">${oval(112, 72, 17, 12, q.void)}</g><g transform="rotate(16 188 72)">${oval(188, 72, 17, 12, q.void)}</g>` + eyes(q, [112, 73, 9], [188, 73, 9]) + p("M150 60l7 9l-7 10l-7-10Z", q.trim) + line("M140 112L132 122M160 112L168 122", q.dark, 2.5))]],
+    // it stands in the shallows between the hearths, and keeps count of which ones still burn
+    gamemaster: ["#ffc46b", "The Lantern Heron", "Shallows of the Many Hearths", { lit: "#9aa0ab", mid: "#3a3d48", under: "#d6c08a", under2: "#5d4a2a", edge: "#ffd89a" }, q => [
+      line("M30 318Q90 308 150 318T270 318M44 326Q120 318 196 326", "#1d1a1c", 3) + [[56, 1], [244, 0]].map(([x, on]) => p(`M${x - 22} 290H${x + 22}L${x + 14} 304H${x - 14}Z`, q.k("#3d2b20")) + line(`M${x - 8} 304L${x - 14} 332M${x + 8} 304L${x + 14} 332`, "#2b1e18", 4) +
+        (on ? q.fire(x, 280, 54) + flame(x, 292, .9) : times(3, i => dot(x - 8 + i * 8, 288, 2, "#4a3a30")))).join(""),
+      limb(q, [[140, 238], [136, 288], [134, 330]], [11, 7, 5], q.steel) + limb(q, [[164, 238], [178, 282], [168, 330]], [11, 7, 5], q.steel) + line("M116 332H150M152 332H188", q.k("#8a7650"), 3) +
+      p(blob([[108, 178], [150, 160], [196, 170], [216, 204], [196, 236], [150, 248], [110, 234], [94, 204]]), q.hide, `stroke="${q.dark}" stroke-width="3"`) +
+      times(5, i => feather(q, 112 - i * 3, 214 + i * 5, 60 + i * 8, 46 - i * 4, 9, q.k(i % 2 ? "#2b2d36" : "#454956"))) +
+      g("wing live", p(blob([[122, 186], [176, 178], [208, 202], [184, 228], [132, 226]]), q.belly, `stroke="${q.dark}" stroke-width="2.5"`) + line("M136 204Q166 196 196 206M140 216Q168 210 190 218", q.dark, 1.6, 'opacity=".7"') +
+        limb(q, [[128, 198], [104, 186], [88, 170]], [20, 13, 9])) +
+      g("crook job", line("M82 334V78C82 50 114 50 114 76", q.dark, 9) + line("M82 334V78C82 50 114 50 114 76", q.k("#6b4a2f"), 5) + line("M114 76V96", q.trim, 2) +
+        p("M103 96H125L121 124H107Z", "#16181b") + box(107, 100, 14, 20, "#ffcf73", 'class="lampglow"') + q.fire(114, 110, 42) + line("M103 96H125L121 124H107Z", q.trim, 2)) +
+      limb(q, [[188, 182], [214, 150], [196, 118], [206, 88]], [26, 16, 12, 12]) +
+      g("look", oval(212, 76, 19, 13, q.hide, `stroke="${q.dark}" stroke-width="2.5"`) + p("M226 70L284 80L226 84Z", q.k("#d6a24a"), `stroke="${q.dark}" stroke-width="2"`) +
+        line("M204 66Q186 46 166 50M206 64Q194 40 176 36", q.lit, 3) + eyes(q, [214, 74, 4, 1]))]],
+    // it sits where the roads of many tongues cross, and answers each traveller in the voice they came for
+    llm: ["#c8b6ff", "The Many-Tongued Interpreter", "Crossroads of Every Voice", { lit: "#8a82a8", mid: "#35304a", under: "#c9b48a", under2: "#4e4030", edge: "#e2d8ff" }, q => [
+      line("M30 334L110 250M270 334L190 250M150 334V262", "#1c1822", 6) + times(5, i => dot(54 + i * 48, 70 + (i * 37) % 60, 2, q.glow, 'class="orb"')),
+      both(() => limb(q, [[122, 214], [86, 234], [62, 272]], [22, 16, 11], q.steel)) +
+      p(blob([[150, 128], [200, 146], [218, 200], [204, 252], [150, 268], [96, 252], [82, 200], [100, 146]]), q.hide, `stroke="${q.dark}" stroke-width="3"`) +
+      line("M104 196H196M100 228H200", q.dark, 2.5, 'opacity=".6"') + times(5, i => dot(112 + i * 19, 196, 3, q.trim)) +
+      g("tubes live", ...[[-1, 70], [1, 70], [0, 40]].map(([s, y]) => { const x = 150 + s * 92; return line(`M150 ${y + 110}Q${150 + s * 50} ${y + 40} ${x} ${y}`, q.dark, 9) + line(`M150 ${y + 110}Q${150 + s * 50} ${y + 40} ${x} ${y}`, q.k("#6b5a8a"), 5) + p(`M${x - 13} ${y - 16}L${x + 13} ${y - 16}L${x + 7} ${y + 4}H${x - 7}Z`, q.k("#8f7a4a"), `stroke="${q.dark}" stroke-width="2"`) + q.fire(x, y - 10, 26); })) +
+      g("scroll job", limb(q, [[178, 214], [216, 236], [236, 274]], [22, 16, 11], q.steel) + box(222, 270, 34, 22, q.k("#d8cbab"), 'rx="4"') + line("M228 278H250M228 284H244", q.mid, 2)) +
+      g("look", oval(150, 112, 34, 28, q.hide, `stroke="${q.dark}" stroke-width="2.5"`) + ring(150, 112, 20, q.trim, 3) + eyes(q, [138, 110, 6, 1], [162, 110, 6, 1]) + line("M140 126Q150 132 160 126", q.trim, 2.5))]],
+    // a squat thing of iron plates that never leaves its bench, with one lamp for an eye and too many hands
+    workshop: ["#d9e07a", "The Bench-Bound Tinker", "The Workshop That Never Sleeps", { lit: "#8c8a72", mid: "#38372c", under: "#c9a46a", under2: "#5a4426", edge: "#eef2a0" }, q => [
+      box(36, 246, 228, 14, q.k("#3d2b20")) + box(36, 244, 228, 4, q.k("#6b4a2f")) + line("M52 260V332M248 260V332M52 300H248", q.k("#2b1e18"), 7) +
+        [[70, 230], [96, 236], [214, 232]].map(([x, y], i) => box(x, y, 16 + i * 4, 14 - i * 2, q.k(["#4a4636", "#5a3a22", "#3b3c42"][i]), 'rx="2"')).join(""),
+      both(() => limb(q, [[118, 210], [86, 214], [70, 242]], [24, 18, 12], q.steel) + talon(70, 244, 10, 1.2, q.k("#c9a46a"))) +
+      p(blob([[150, 120], [204, 138], [222, 188], [208, 236], [150, 248], [92, 236], [78, 188], [96, 138]]), q.hide, `stroke="${q.dark}" stroke-width="3"`) +
+      line("M100 170H200M96 204H204M150 126V244", q.dark, 2.5, 'opacity=".7"') + times(6, i => dot(108 + i * 17, 170, 3, q.trim)) +
+      g("arm live", limb(q, [[200, 160], [236, 132], [250, 96]], [20, 15, 11], q.steel) + turn(-20, 252, 92, box(246, 62, 10, 34, q.k("#6b4a2f")) + box(234, 52, 34, 16, q.steel, `stroke="${q.dark}" stroke-width="2"`))) +
+      g("tools job", limb(q, [[102, 160], [70, 150], [58, 118]], [16, 12, 9], q.steel) + line("M58 118L44 92", q.trim, 3) + q.fire(44, 92, 18) + dot(44, 92, 3, "#ffe6a3")) +
+      g("look", p("M118 124Q150 84 182 124Z", q.steel, `stroke="${q.dark}" stroke-width="2.5"`) + ring(150, 112, 16, q.trim, 3) + eyes(q, [150, 112, 9, 0]))]],
   };
   // for an app nobody has drawn yet: a candle that melted around whoever was holding it
   const spare = q => ["", p(blob([[150, 92], [190, 116], [196, 176], [220, 236], [240, 326], [150, 340], [60, 326], [80, 236], [104, 176], [110, 116]]), q.hide, `stroke="${q.dark}" stroke-width="3"`) + line("M106 160C108 120 122 100 148 96", q.edge, 2.5, 'opacity=".9"') + times(7, i => limb(q, [[76 + i * 25, 210 + (i * 31) % 40], [74 + i * 25, 250 + (i * 17) % 30], [76 + i * 25, 306 + (i * 13) % 22]], [13, 11, 15], q.belly)) + g("job", q.fire(150, 70, 60) + flame(150, 90, 1.7)) + g("look", oval(130, 160, 13, 17, q.void) + oval(170, 160, 13, 17, q.void) + oval(150, 200, 11, 17, q.void) + eyes(q, [130, 160, 5], [170, 160, 5]))];

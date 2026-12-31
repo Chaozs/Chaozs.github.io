@@ -1,0 +1,109 @@
+/* The hall you walk through and the trials under it. Colours come from the look; the hall itself is always night. */
+.realm-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
+.realm-figures li { display: flex; align-items: baseline; gap: 0.7rem; color: var(--text-muted); line-height: 1.35; }
+.realm-figures b { color: var(--accent); font-family: var(--font-serif); font-size: 2.1rem; font-weight: 400; line-height: 1; }
+html[data-world="matrix"] .realm-figures b { font-family: var(--font-mono); }
+/* ---- the road. Only .walk-ground may be positioned: the traveller measures its way from it */
+.walk { margin-bottom: 1.2rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; background: #0b0807; color: #efe5d3; }
+.walk-road { --far: 0px; position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #6b4a2a #0b0807;
+  background: linear-gradient(transparent 74%, #140d0c 74%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='300'%3E%3Cg fill='%23241820'%3E%3Cpath d='M0 300V230Q90 170 190 226T390 214T560 236T720 230V300Z'/%3E%3Cpath d='M96 240V120L112 82L128 120V240ZM140 240V160L152 132L164 160V240ZM420 240V96L440 48L460 96V240ZM470 240V150L484 118L498 150V240ZM610 240V140L624 106L638 140V240Z'/%3E%3C/g%3E%3Cg fill='%23ffb45a'%3E%3Cpath d='M109 140h6v11h-6zM437 120h6v11h-6zM437 158h6v11h-6zM481 170h6v11h-6zM621 160h6v11h-6z'/%3E%3C/g%3E%3C/svg%3E") var(--far) 100% / 720px 300px repeat-x,
+    linear-gradient(#141522, #35222c 62%, #5e3020); }
+.walk-ground { position: relative; display: flex; width: max-content; min-width: 100%; }
+.walk-wing { padding: 0 1.6rem; border-left: 12px solid #1c1314; box-shadow: inset 2px 0 0 #3d2b20; }
+.walk-sign { position: sticky; left: 1.2rem; width: max-content; margin: 0.9rem 0 0; padding: 0.25rem 0.9rem; border: 1px solid #6b4a2a; background: #120c0ae6; color: #ffd49a; font-family: var(--font-serif); font-size: 1.05rem; }
+.walk-spots { display: flex; align-items: flex-start; }
+.walk-spot { position: relative; flex: none; width: 168px; padding: 0.4rem 0 0.8rem; border: 0; background: none; color: inherit; }
+.walk-creature { display: block; padding: 0 12px; opacity: 0.72; transition: opacity 0.3s, transform 0.3s; transform-origin: 50% 94%; }
+.walk-creature .keeper { overflow: visible; }
+.walk-spot:is(:hover, :focus-visible) .walk-creature { opacity: 1; }
+.walk-spot.is-here .walk-creature { opacity: 1; transform: scale(1.07); }
+.walk-spot:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
+.walk-name { display: block; margin: 0.5rem auto 0; padding: 0.15rem 0.5rem; width: max-content; border-bottom: 2px solid transparent; font-size: 0.95rem; white-space: nowrap; }
+.walk-spot.is-here .walk-name { border-color: #f2ac5e; color: #fff1d8; }
+.walk-spot.is-met .walk-name::before { content: ""; display: inline-block; width: 9px; height: 13px; margin-right: 0.45rem; vertical-align: -1px; background: #f59a35; clip-path: polygon(50% 0, 68% 26%, 94% 52%, 88% 82%, 50% 100%, 12% 82%, 6% 52%, 32% 40%); }
+.walker { position: absolute; left: 0; bottom: 2.7rem; width: 50px; pointer-events: none; transition: transform 0s ease-in-out; }
+.walker svg { display: block; width: 100%; overflow: visible; }
+.walker.is-left svg { transform: scaleX(-1); }
+.walker-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: k-flicker 0.8s steps(6) infinite alternate; }
+.walker.is-walking svg { animation: walker-bob 0.34s ease-in-out infinite alternate; }
+.walker.is-walking .walker-legs path { transform-box: fill-box; transform-origin: 50% 0; animation: walker-leg 0.34s ease-in-out infinite alternate; }
+.walker.is-walking .walker-legs path:last-child { animation-direction: alternate-reverse; }
+@keyframes walker-bob { to { translate: 0 -5px; } }
+@keyframes walker-leg { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+.walk-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.7rem; border-top: 1px solid #3d2b20; }
+.walk-bar p { margin: 0; color: #d6c8b2; text-align: center; }
+.walk-step { width: 52px; height: 44px; border: 1px solid #6b4a2a; border-radius: var(--radius-sm); background: #1f1714; color: #ffd49a; font-size: 1.2rem; }
+.walk-step:hover:not(:disabled) { background: #3b2517; }
+.walk-step:disabled { opacity: 0.35; }
+.walk-step:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+html[data-world="matrix"] .walk { background: #04140a; }
+html[data-world="matrix"] .walk-road { filter: grayscale(1) sepia(1) hue-rotate(72deg) saturate(2.6); }
+html[data-world="matrix"] .walk-road .walk-creature .keeper { filter: none; }
+html[data-world="matrix"] .walk-sign { font-family: var(--font-mono); font-size: 0.95rem; }
+html[data-world="matrix"] .walk-step { border-color: #2a9a52; background: #06200f; color: #9dffbf; }
+.realm-stage__unfinished { color: var(--text-muted); }
+.realm-stage__unfinished b { color: var(--accent); }
+/* ---- the trials */
+.trials { margin-top: 2.4rem; }
+.trials h3 { margin: 0 0 0.3rem; color: var(--text-heading); font-family: var(--font-serif); font-size: 1.9rem; }
+html[data-world="matrix"] .trials h3 { font-family: var(--font-mono); font-size: 1.5rem; }
+.trials-lead { max-width: 62ch; color: var(--text-muted); }
+.trials-tabs { display: flex; flex-wrap: wrap; gap: 0 0.3rem; }
+.trials-tabs button { min-height: 46px; padding: 0 1.2rem; border: 1px solid transparent; border-bottom: 0; background: none; color: var(--text-muted); }
+.trials-tabs button:hover { color: var(--text-heading); }
+.trials-tabs button[aria-pressed="true"] { border-color: var(--border-color); background: var(--surface-2); color: var(--accent); }
+.trials-tabs button:focus-visible, .trial-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.trial { display: grid; gap: 1.1rem; min-height: 25rem; align-content: start; padding: 1.4rem; border: 1px solid var(--border-color); border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--surface-2); color: var(--text-primary); }
+.trial :is(p, ul, ol) { margin: 0; }
+.trial-said { min-height: 3.2rem; max-width: 62ch; font-size: 1.05rem; }
+.trial-doors { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.trial-button { min-height: 44px; padding: 0.4rem 1.1rem; border: 1px solid var(--button-border); border-radius: var(--radius-sm); background: transparent; color: var(--button-text); }
+.trial-button:hover:not(:disabled) { background: var(--nav-highlight-bg); }
+.trial-button.is-main { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+.trial-button.is-main:hover:not(:disabled) { background: var(--accent); filter: brightness(1.12); }
+.trial-button:disabled { opacity: 0.42; }
+.trial-disks { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); gap: 1.2rem; }
+.trial-disk { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 0.7rem; min-height: 215px; padding: 1rem; border: 1px solid var(--border-color); background: var(--surface-1); overflow: hidden; }
+.trial-disk > * { position: relative; }
+.trial-disk ul { padding: 0; list-style: none; }
+.trial-disk .is-empty { color: var(--text-muted); }
+.trial-disk.is-pulled { border-style: dashed; background: transparent; }
+.trial-disk.is-copying li { opacity: 0.55; }
+.trial-fill { position: absolute !important; inset: 0; background: var(--accent); opacity: 0.16; transform: scaleY(0); transform-origin: 50% 100%; pointer-events: none; }
+.trial-disk.is-copying .trial-fill { animation: trial-fill 2.6s linear both; }
+@keyframes trial-fill { to { transform: scaleY(1); } }
+.trial-steps { display: grid; gap: 0.5rem; padding: 0; list-style: none; }
+.trial-steps li { display: flex; align-items: center; gap: 0.8rem; color: var(--text-muted); }
+.trial-steps li::before { content: ""; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--border-color); border-radius: 50%; font-size: 0.85rem; font-weight: 700; line-height: 1; }
+.trial-steps .is-now { color: var(--text-heading); }
+.trial-steps .is-now::before { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 40%, transparent 46%); animation: k-glow 0.6s ease-in-out infinite alternate; }
+.trial-steps .is-done { color: var(--text-primary); }
+.trial-steps .is-done::before { content: "✓"; border-color: var(--accent); color: var(--accent); }
+.trial-steps .is-failed { color: #ff9582; }
+.trial-steps .is-failed::before { content: "✕"; border-color: currentColor; }
+html[data-theme="light"] .trial-steps .is-failed { color: #a32a1c; }
+.trial-plan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; padding: 0; list-style: none; }
+.trial-plan li { padding: 0.8rem 1rem; border: 1px solid var(--border-color); background: var(--surface-1); }
+.trial-plan li.is-offered { border-color: var(--accent); border-style: dashed; }
+.trial-plan span { display: block; color: var(--text-muted); }
+.trial-plan b { font-weight: 600; }
+.trial-talk { display: grid; gap: 0.7rem; min-height: 8.5rem; align-content: start; }
+.trial-talk .is-you { justify-self: end; max-width: 46ch; padding: 0.6rem 1rem; border-radius: 12px 12px 2px 12px; background: var(--surface-hover); }
+.trial-talk .is-agent { max-width: 56ch; }
+@media (max-width: 767.98px) {
+  .realm-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .realm-figures li { display: block; }
+  .realm-figures b { display: block; margin-bottom: 0.2rem; }
+  .walk-spot { width: 142px; }
+  .walk-name { padding-inline: 0; font-size: 0.86rem; }
+  .walk-wing { padding: 0 1rem; }
+  .walker { width: 42px; }
+  .trials-tabs button { flex: 1; padding: 0.3rem 0.4rem; }
+  .trial { padding: 1rem; }
+  .trial-disks { gap: 0.7rem; }
+  .trial-disk { padding: 0.8rem; }
+  .trial-plan { grid-template-columns: 1fr; gap: 0.5rem; }
+  .trial-plan li { display: flex; justify-content: space-between; gap: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .walker, .walker *, .trial * { animation: none !important; transition: none !important; } }

@@ -103,16 +103,9 @@ html[data-theme="ember"] .realm-button { background: linear-gradient(#f7bb74, #d
 .realm-button:hover { filter: brightness(1.12); }
 .realm-link { color: var(--link-color); text-decoration: underline; text-underline-offset: 4px; }
 .realm-game { display: block; width: 100%; height: min(78vh, 640px); margin-top: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: #0b0807; }
-.realm-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9rem; margin-top: 1.2rem; }
-.realm-pick { min-width: 0; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2); color: var(--text-primary); font-size: 0.9rem; transition: transform 0.25s, border-color 0.25s; }
-.realm-pick span:last-child { display: block; padding: 0.5rem 0.4rem; }
-.realm-pick:hover { transform: translateY(-4px); }
-.realm-pick:hover, .realm-pick[aria-pressed="true"] { border-color: var(--accent); }
-.realm-pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 767.98px) {
   .realm-stage { grid-template-columns: 1fr; gap: 1rem; }
   .realm-stage__art { max-width: 220px; margin-inline: auto; }
-  .realm-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
   .realm-boss { left: 1rem; width: calc(100vw - 9.5rem); transform: none; font-size: 0.9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .hearth *, .realm-overlay * { animation: none !important; transition: none !important; } }
