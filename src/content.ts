@@ -130,7 +130,7 @@ export const workExperiences: WorkExperience[] = [
     title: "Avanade",
     logo: AvanadeLogo,
     logoStyle: { width: "300px", maxWidth: "300px", marginLeft: "-25px" },
-    date: "April 2025 - Present",
+    date: "April 2026 - Present",
     role: "Full Stack Developer",
     categories: "Software Consultant",
     skills: "C#, TypeScript",

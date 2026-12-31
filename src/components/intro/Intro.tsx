@@ -55,6 +55,15 @@ const scheduleCommandSelectionClamp = (input: HTMLInputElement | null, prefix: s
   });
 };
 
+/** Selects everything after the opening word, so typing replaces the example. A part the visitor selected is kept. */
+const scheduleCommandSelectAll = (input: HTMLInputElement | null, prefix: string) => {
+  requestAnimationFrame(() => {
+    if (input && document.activeElement === input && input.selectionStart === input.selectionEnd) {
+      input.setSelectionRange(prefix.length, input.value.length);
+    }
+  });
+};
+
 const coerceHeroCommandValue = (rawValue: string, prefix: string): string => {
   const trimmedValue = rawValue.trim();
   if (!trimmedValue) {
@@ -125,6 +134,7 @@ const Intro: React.FC = () => {
   const prefix = words.prefix;
   const typedRef = useRef<HTMLSpanElement | null>(null);
   const commandInputRef = useRef<HTMLInputElement | null>(null);
+  const justFocused = useRef(false);
   const [displayName, setDisplayName] = useState("");
   const [isNameResolved, setIsNameResolved] = useState(false);
   const misses = useRef(0);
@@ -411,6 +421,7 @@ const Intro: React.FC = () => {
                           scheduleCommandSelectionClamp(commandInputRef.current, prefix);
                         }}
                         onKeyDown={(event) => {
+                          justFocused.current = false;
                           const input = event.currentTarget;
                           const prefixLength = prefix.length;
                           const selectionStart = input.selectionStart ?? prefixLength;
@@ -462,10 +473,14 @@ const Intro: React.FC = () => {
                           scheduleCommandSelectionClamp(commandInputRef.current, prefix);
                         }}
                         onFocus={() => {
-                          scheduleCommandSelectionClamp(commandInputRef.current, prefix);
+                          justFocused.current = true;
+                          scheduleCommandSelectAll(commandInputRef.current, prefix);
                         }}
                         onClick={() => {
-                          scheduleCommandSelectionClamp(commandInputRef.current, prefix);
+                          // Only the first click selects it all; the next one places the cursor
+                          if (justFocused.current) scheduleCommandSelectAll(commandInputRef.current, prefix);
+                          else scheduleCommandSelectionClamp(commandInputRef.current, prefix);
+                          justFocused.current = false;
                         }}
                         onMouseUp={() => {
                           scheduleCommandSelectionClamp(commandInputRef.current, prefix);
